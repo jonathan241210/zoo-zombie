@@ -15,13 +15,17 @@ func test_other_joypads_are_xbox() -> void:
 
 
 func test_label_follows_input_map() -> void:
+	var was_nintendo: bool = InputGlyphs.is_nintendo_layout()
 	var glyphs: Node = GlyphsScript.new()
 	add_child_autofree(glyphs)
+	# Its _ready may detect a Nintendo pad on the dev machine; test the Xbox layout.
+	InputGlyphs.set_nintendo_layout(false)
 	assert_eq(glyphs.get_label(&"interact"), "E")
 	glyphs.current_device = GlyphsScript.DEVICE_XBOX
-	assert_eq(glyphs.get_label(&"interact"), "A")
+	assert_eq(glyphs.get_label(&"interact"), "Y")
 	glyphs.current_device = GlyphsScript.DEVICE_PLAYSTATION
-	assert_eq(glyphs.get_label(&"interact"), "Cross")
+	assert_eq(glyphs.get_label(&"interact"), "Triangle")
+	InputGlyphs.set_nintendo_layout(was_nintendo)
 
 
 func test_unknown_action_returns_name_and_no_glyph() -> void:

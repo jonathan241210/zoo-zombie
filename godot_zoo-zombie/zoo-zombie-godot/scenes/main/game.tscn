@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/levels/zoo_level.tscn" id="2_level"]
@@ -35,6 +35,8 @@
 [ext_resource type="Resource" path="res://config/crosshair_config.tres" id="33_crosshair_config"]
 [ext_resource type="Script" path="res://scripts/systems/game_audio.gd" id="34_game_audio"]
 [ext_resource type="Resource" path="res://config/game_audio_config.tres" id="35_game_audio_config"]
+[ext_resource type="Script" path="res://scripts/ui/control_hints.gd" id="36_control_hints"]
+[ext_resource type="Resource" path="res://config/control_hints_config.tres" id="37_control_hints_config"]
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -120,6 +122,12 @@ enclosures = NodePath("../../EnclosureRegistry")
 config = ExtResource("30_marker_config")
 
 [node name="ActionFeed" parent="HUD" instance=ExtResource("22_action_feed")]
+
+[node name="ControlHints" type="Node" parent="HUD" node_paths=PackedStringArray("feed", "tutorial")]
+script = ExtResource("36_control_hints")
+config = ExtResource("37_control_hints_config")
+feed = NodePath("../ActionFeed")
+tutorial = NodePath("../TutorialPopup")
 
 [node name="InteractionPrompt" parent="HUD" node_paths=PackedStringArray("interactor", "carry") instance=ExtResource("12_prompt")]
 interactor = NodePath("../../Player/PlayerInteractor")

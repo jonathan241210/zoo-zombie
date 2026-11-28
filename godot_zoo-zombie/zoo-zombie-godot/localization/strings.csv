@@ -43,6 +43,11 @@ SETTINGS_VSYNC,VSync,VSync
 SETTINGS_MAX_FPS,Límite de FPS,FPS limit
 SETTINGS_MAX_FPS_UNLIMITED,Sin límite,Unlimited
 SETTINGS_SHADOW_QUALITY,Calidad de sombras,Shadow quality
+SETTINGS_QUALITY,Calidad gráfica,Graphics quality
+SETTINGS_QUALITY_AUTO,Automática,Automatic
+SETTINGS_QUALITY_CUSTOM,Personalizada,Custom
+SETTINGS_EFFECTS_QUALITY,Efectos visuales,Visual effects
+SETTINGS_DETECTED,Equipo detectado: {hardware} · Recomendado: {preset},Detected hardware: {hardware} · Recommended: {preset}
 SETTINGS_QUALITY_LOW,Baja,Low
 SETTINGS_QUALITY_MEDIUM,Media,Medium
 SETTINGS_QUALITY_HIGH,Alta,High
@@ -156,6 +161,13 @@ MSG_DIED_GIRAFFE,La jirafa murió,The giraffe died
 MSG_DIED_ELEPHANT,El elefante murió,The elephant died
 MSG_AMMO_COLLECTED,+{amount} cartuchos,+{amount} shells
 MSG_AMMO_FULL,Munición llena,Ammo full
+HINT_FIRE_RELOAD,Dispara con {a} · Recarga con {b},Fire with {a} · Reload with {b}
+HINT_INTERACT_SWITCH,"Recoge, alimenta y suelta comida con {a} · Cambia de arma con {b}","Pick up, feed and drop food with {a} · Switch weapon with {b}"
+HINT_JUMP_SPRINT,Salta con {a} · Corre manteniendo {b},Jump with {a} · Sprint by holding {b}
+INPUT_LEFT_CLICK,clic izquierdo,left click
+INPUT_RIGHT_CLICK,clic derecho,right click
+SETTINGS_SAVED,Configuración guardada,Settings saved
+SETTINGS_SAVE_FAILED,No se pudo guardar la configuración,Could not save the settings
 MSG_RELOAD_HINT,Cargador vacío: recarga con {key},Magazine empty: reload with {key}
 MSG_NO_AMMO,Sin munición: busca cajas con luz o usa el hacha,Out of ammo: find glowing crates or use the axe
 MSG_WEAPON_SHOTGUN,Escopeta equipada,Shotgun equipped

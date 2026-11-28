@@ -13,6 +13,10 @@ func before_each() -> void:
 	_locale = TranslationServer.get_locale()
 	TranslationServer.set_locale("es")
 	game = GAME.instantiate()
+	# The start-of-match control hints would mix with the messages under test.
+	var hints := game.get_node("HUD/ControlHints")
+	hints.get_parent().remove_child(hints)
+	hints.free()
 	(game.get_node("WaveManager") as WaveManager).enabled = false
 	add_child_autofree(game)
 	# The start tutorial pauses the tree; dismiss it so the match runs.

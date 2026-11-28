@@ -82,3 +82,30 @@ func test_language_applies_to_translation_server() -> void:
 func test_audio_buses_exist() -> void:
 	for bus_name in ["Master", "Music", "SFX", "UI"]:
 		assert_gt(AudioServer.get_bus_index(bus_name), -1, bus_name)
+
+
+func test_auto_preset_resolves_to_a_real_preset() -> void:
+	# Spec 002 RF-76: "auto" applies the detected preset's values.
+	assert_eq(_settings.get_value("graphics", "quality_preset"), "auto")
+	var detected: String = _settings.detect_quality_preset()
+	assert_has(["low", "medium", "high"], detected)
+	var expected: Dictionary = _settings.PRESET_VALUES[detected]
+	for key: String in expected:
+		assert_eq(_settings.get_value("graphics", key), expected[key], key)
+
+
+func test_choosing_a_preset_sets_its_values() -> void:
+	_settings.set_value("graphics", "quality_preset", "low")
+	assert_eq(_settings.get_value("graphics", "render_scale"), 0.75)
+	assert_eq(_settings.get_value("graphics", "effects_quality"), "low")
+	_settings.set_value("graphics", "quality_preset", "high")
+	assert_eq(_settings.get_value("graphics", "shadow_quality"), "high")
+	assert_eq(_settings.get_value("graphics", "quality_preset"), "high")
+
+
+func test_manual_change_turns_preset_custom_but_display_settings_do_not() -> void:
+	_settings.set_value("graphics", "quality_preset", "medium")
+	_settings.set_value("graphics", "vsync", false)
+	assert_eq(_settings.get_value("graphics", "quality_preset"), "medium", "display values are personal")
+	_settings.set_value("graphics", "shadow_quality", "high")
+	assert_eq(_settings.get_value("graphics", "quality_preset"), "custom")

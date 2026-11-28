@@ -19,12 +19,24 @@ const WINDOW_MODES: Array[String] = ["windowed", "fullscreen", "borderless"]
 const MAX_FPS_OPTIONS: Array[int] = [30, 60, 120, 0]
 const SHADOW_QUALITIES: Array[String] = ["low", "medium", "high"]
 const ANTIALIASING_OPTIONS: Array[String] = ["off", "fxaa", "msaa2x"]
+const EFFECTS_QUALITIES: Array[String] = ["low", "medium", "high"]
+## "auto" detects the preset from the hardware; "custom" means the player changed a
+## preset-controlled value by hand (spec 002 RF-76).
+const QUALITY_PRESETS: Array[String] = ["auto", "low", "medium", "high", "custom"]
+## Graphics values each preset sets. Display settings (window, resolution, VSync, FPS
+## cap, brightness) are personal and never touched by presets.
+const PRESET_VALUES: Dictionary = {
+	"low": {"shadow_quality": "low", "render_scale": 0.75, "antialiasing": "off", "effects_quality": "low"},
+	"medium": {"shadow_quality": "medium", "render_scale": 1.0, "antialiasing": "fxaa", "effects_quality": "medium"},
+	"high": {"shadow_quality": "high", "render_scale": 1.0, "antialiasing": "msaa2x", "effects_quality": "high"},
+}
 const UI_SCALES: Array[float] = [1.0, 1.25, 1.5]
 const LANGUAGES: Array[String] = ["es", "en"]
 
 ## Default values per section (RF-70..RF-73).
 const DEFAULTS: Dictionary = {
 	"graphics": {
+		"quality_preset": "auto",
 		"window_mode": "windowed",
 		"resolution": Vector2i(1920, 1080),
 		"vsync": true,
@@ -32,6 +44,7 @@ const DEFAULTS: Dictionary = {
 		"shadow_quality": "medium",
 		"render_scale": 1.0,
 		"antialiasing": "fxaa",
+		"effects_quality": "medium",
 		"brightness": 1.0,
 	},
 	"audio": {
@@ -63,6 +76,7 @@ var config_path: String = DEFAULT_PATH
 
 var _values: Dictionary = {}
 var _focus_muted: bool = false
+var _applying_preset := false
 
 
 func _ready() -> void:
@@ -102,6 +116,59 @@ func set_value(section: String, key: String, value: Variant) -> void:
 	_values[section][key] = value
 	_apply(section, key)
 	setting_changed.emit(section, key, value)
+	if section != "graphics":
+		return
+	if key == "quality_preset":
+		apply_quality_preset(str(value))
+	elif not _applying_preset and (PRESET_VALUES["medium"] as Dictionary).has(key) \
+			and str(get_value("graphics", "quality_preset")) != "custom":
+		# A hand-tuned value no longer matches any preset.
+		_values["graphics"]["quality_preset"] = "custom"
+		setting_changed.emit("graphics", "quality_preset", "custom")
+
+
+## Sets the values of a preset ("auto" resolves to the detected one). Keeps the
+## quality_preset value as given, so "auto" stays automatic on the next launch.
+func apply_quality_preset(preset: String) -> void:
+	var resolved := detect_quality_preset() if preset == "auto" else preset
+	if not PRESET_VALUES.has(resolved):
+		return
+	_applying_preset = true
+	for key: String in PRESET_VALUES[resolved]:
+		set_value("graphics", key, PRESET_VALUES[resolved][key])
+	_applying_preset = false
+
+
+## Recommended preset for this machine (spec 002 RF-76): discrete GPUs and Apple
+## Silicon with 8+ cores get high, other integrated GPUs medium (Intel low), software
+## or virtual renderers low. Unknown (e.g. headless) falls back to medium.
+func detect_quality_preset() -> String:
+	if DisplayServer.get_name() == "headless":
+		return "medium"
+	var adapter := RenderingServer.get_video_adapter_name().to_lower()
+	match RenderingServer.get_video_adapter_type():
+		RenderingDevice.DEVICE_TYPE_DISCRETE_GPU:
+			return "high"
+		RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+			if "apple" in adapter:
+				return "high" if OS.get_processor_count() >= 8 else "medium"
+			if "intel" in adapter:
+				return "low"
+			return "medium"
+		RenderingDevice.DEVICE_TYPE_CPU, RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU:
+			return "low"
+	# Apple Silicon may report "other" on some drivers.
+	if "apple" in adapter:
+		return "high"
+	return "medium"
+
+
+## Short description of the graphics hardware for the settings screen.
+func get_hardware_summary() -> String:
+	var adapter := RenderingServer.get_video_adapter_name()
+	if adapter.is_empty():
+		adapter = "?"
+	return "%s · %d CPU" % [adapter, OS.get_processor_count()]
 
 
 ## Persists current values to config_path.
@@ -136,6 +203,9 @@ func restore_defaults(section: String) -> void:
 
 
 func apply_all() -> void:
+	var preset := str(get_value("graphics", "quality_preset"))
+	if preset != "custom":
+		apply_quality_preset(preset)
 	for section: String in DEFAULTS:
 		for key: String in DEFAULTS[section]:
 			_apply(section, key)

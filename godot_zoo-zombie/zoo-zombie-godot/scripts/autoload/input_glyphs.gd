@@ -3,14 +3,25 @@ extends Node
 ## Reads the CURRENT InputMap so the controls screen reflects the configured bindings.
 ## Icons: Kenney "Input Prompts" (CC0) under res://assets/ui/glyphs/{keyboard,xbox,playstation}/.
 ## Missing PNGs are not an error: get_glyph() returns null and get_label() gives text.
+## Nintendo controllers have A/B and X/Y in swapped positions. While one is in use the
+## face buttons are swapped in the InputMap, so every action keeps the LETTER it is
+## designed for (A accepts, B goes back and reloads, Y interacts, X switches weapon) and
+## the labels show Nintendo letters (no icon set: text only).
 
 signal device_changed(device: StringName)
 
 const DEVICE_KEYBOARD_MOUSE := &"keyboard_mouse"
 const DEVICE_XBOX := &"xbox"
 const DEVICE_PLAYSTATION := &"playstation"
+const DEVICE_NINTENDO := &"nintendo"
 const GLYPH_DIR := "res://assets/ui/glyphs/"
 const PLAYSTATION_NAME_HINTS: Array[String] = ["ps", "dualsense", "dualshock", "playstation"]
+const NINTENDO_NAME_HINTS: Array[String] = ["nintendo", "switch", "joy-con", "joycon"]
+## Positional face buttons swapped for the Nintendo layout.
+const NINTENDO_SWAP: Dictionary = {
+	JOY_BUTTON_A: JOY_BUTTON_B, JOY_BUTTON_B: JOY_BUTTON_A,
+	JOY_BUTTON_X: JOY_BUTTON_Y, JOY_BUTTON_Y: JOY_BUTTON_X,
+}
 const STICK_AXIS_DEADZONE := 0.5
 
 const KEY_STEMS: Dictionary = {
@@ -21,32 +32,39 @@ const MOUSE_STEMS: Dictionary = {
 	MOUSE_BUTTON_LEFT: "mouse_left", MOUSE_BUTTON_RIGHT: "mouse_right",
 	MOUSE_BUTTON_WHEEL_UP: "mouse_scroll", MOUSE_BUTTON_WHEEL_DOWN: "mouse_scroll",
 }
-## Joypad button -> [xbox stem, playstation stem, text label xbox, text label playstation].
+## Joypad button (by position) -> [xbox stem, playstation stem, xbox label,
+## playstation label, nintendo label].
 const JOY_BUTTONS: Dictionary = {
-	JOY_BUTTON_A: ["button_a", "button_cross", "A", "Cross"],
-	JOY_BUTTON_B: ["button_b", "button_circle", "B", "Circle"],
-	JOY_BUTTON_X: ["button_x", "button_square", "X", "Square"],
-	JOY_BUTTON_Y: ["button_y", "button_triangle", "Y", "Triangle"],
-	JOY_BUTTON_LEFT_SHOULDER: ["lb", "l1", "LB", "L1"],
-	JOY_BUTTON_RIGHT_SHOULDER: ["rb", "r1", "RB", "R1"],
-	JOY_BUTTON_LEFT_STICK: ["stick_l_press", "stick_l_press", "L3", "L3"],
-	JOY_BUTTON_RIGHT_STICK: ["stick_r_press", "stick_r_press", "R3", "R3"],
-	JOY_BUTTON_START: ["button_start", "button_options", "Start", "Options"],
-	JOY_BUTTON_BACK: ["button_select", "button_share", "Select", "Share"],
-	JOY_BUTTON_DPAD_UP: ["dpad_up", "dpad_up", "D-Pad Up", "D-Pad Up"],
-	JOY_BUTTON_DPAD_DOWN: ["dpad_down", "dpad_down", "D-Pad Down", "D-Pad Down"],
-	JOY_BUTTON_DPAD_LEFT: ["dpad_left", "dpad_left", "D-Pad Left", "D-Pad Left"],
-	JOY_BUTTON_DPAD_RIGHT: ["dpad_right", "dpad_right", "D-Pad Right", "D-Pad Right"],
+	JOY_BUTTON_A: ["button_a", "button_cross", "A", "Cross", "B"],
+	JOY_BUTTON_B: ["button_b", "button_circle", "B", "Circle", "A"],
+	JOY_BUTTON_X: ["button_x", "button_square", "X", "Square", "Y"],
+	JOY_BUTTON_Y: ["button_y", "button_triangle", "Y", "Triangle", "X"],
+	JOY_BUTTON_LEFT_SHOULDER: ["lb", "l1", "LB", "L1", "L"],
+	JOY_BUTTON_RIGHT_SHOULDER: ["rb", "r1", "RB", "R1", "R"],
+	JOY_BUTTON_LEFT_STICK: ["stick_l_press", "stick_l_press", "L3", "L3", "L3"],
+	JOY_BUTTON_RIGHT_STICK: ["stick_r_press", "stick_r_press", "R3", "R3", "R3"],
+	JOY_BUTTON_START: ["button_start", "button_options", "Start", "Options", "+"],
+	JOY_BUTTON_BACK: ["button_select", "button_share", "Select", "Share", "-"],
+	JOY_BUTTON_DPAD_UP: ["dpad_up", "dpad_up", "D-Pad Up", "D-Pad Up", "D-Pad Up"],
+	JOY_BUTTON_DPAD_DOWN: ["dpad_down", "dpad_down", "D-Pad Down", "D-Pad Down", "D-Pad Down"],
+	JOY_BUTTON_DPAD_LEFT: ["dpad_left", "dpad_left", "D-Pad Left", "D-Pad Left", "D-Pad Left"],
+	JOY_BUTTON_DPAD_RIGHT: ["dpad_right", "dpad_right", "D-Pad Right", "D-Pad Right", "D-Pad Right"],
 }
 
 var current_device: StringName = DEVICE_KEYBOARD_MOUSE
 
 var _texture_cache: Dictionary = {}
+## Shared by every instance (tests create extra ones): the InputMap is global too.
+static var _nintendo_layout := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	# Ready before the first button press, so the very first A in the menu already accepts.
+	for pad in Input.get_connected_joypads():
+		set_nintendo_layout(device_for_joy_name(Input.get_joy_name(pad)) == DEVICE_NINTENDO)
+		break
 
 
 func _input(event: InputEvent) -> void:
@@ -62,9 +80,12 @@ func _input(event: InputEvent) -> void:
 			_set_device(device_for_joy_name(Input.get_joy_name(event.device)))
 
 
-## Pure helper: PlayStation controllers by name, any other joypad is treated as Xbox.
+## Pure helper: Nintendo and PlayStation controllers by name, any other joypad is Xbox.
 static func device_for_joy_name(joy_name: String) -> StringName:
 	var lowered := joy_name.to_lower()
+	for hint in NINTENDO_NAME_HINTS:
+		if lowered.contains(hint):
+			return DEVICE_NINTENDO
 	for hint in PLAYSTATION_NAME_HINTS:
 		if lowered.contains(hint):
 			return DEVICE_PLAYSTATION
@@ -73,6 +94,23 @@ static func device_for_joy_name(joy_name: String) -> StringName:
 
 func is_gamepad() -> bool:
 	return current_device != DEVICE_KEYBOARD_MOUSE
+
+
+func is_nintendo_layout() -> bool:
+	return _nintendo_layout
+
+
+## Swaps A<->B and X<->Y in every action when switching to/from a Nintendo controller.
+func set_nintendo_layout(enabled: bool) -> void:
+	if enabled == _nintendo_layout:
+		return
+	_nintendo_layout = enabled
+	for action in InputMap.get_actions():
+		for event in InputMap.action_get_events(action):
+			if event is InputEventJoypadButton:
+				var button := event as InputEventJoypadButton
+				if NINTENDO_SWAP.has(button.button_index):
+					button.button_index = NINTENDO_SWAP[button.button_index]
 
 
 ## Mouse icons live in the keyboard folder.
@@ -113,10 +151,19 @@ func get_label(action: StringName) -> String:
 		var entry: Array = JOY_BUTTONS.get((event as InputEventJoypadButton).button_index, [])
 		if entry.is_empty():
 			return "Button %d" % (event as InputEventJoypadButton).button_index
-		return entry[3] if current_device == DEVICE_PLAYSTATION else entry[2]
+		return _label_for_device(entry)
 	if event is InputEventJoypadMotion:
 		return _axis_label(event as InputEventJoypadMotion)
 	return String(action)
+
+
+func _label_for_device(entry: Array) -> String:
+	match current_device:
+		DEVICE_PLAYSTATION:
+			return entry[3]
+		DEVICE_NINTENDO:
+			return entry[4]
+	return entry[2]
 
 
 ## Returns every keyboard/mouse or gamepad binding for a read-only controls list.
@@ -151,6 +198,8 @@ func _binding_event_label(event: InputEvent) -> String:
 		var entry: Array = JOY_BUTTONS.get((event as InputEventJoypadButton).button_index, [])
 		if entry.is_empty():
 			return "Button %d" % (event as InputEventJoypadButton).button_index
+		if _nintendo_layout:
+			return entry[4]
 		return "%s / %s" % [entry[2], entry[3]]
 	if event is InputEventJoypadMotion:
 		return _binding_axis_label(event as InputEventJoypadMotion)
@@ -161,8 +210,8 @@ func _binding_axis_label(event: InputEventJoypadMotion) -> String:
 	match event.axis:
 		JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y: return "Left Stick"
 		JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y: return "Right Stick"
-		JOY_AXIS_TRIGGER_LEFT: return "LT / L2"
-		JOY_AXIS_TRIGGER_RIGHT: return "RT / R2"
+		JOY_AXIS_TRIGGER_LEFT: return "ZL" if _nintendo_layout else "LT / L2"
+		JOY_AXIS_TRIGGER_RIGHT: return "ZR" if _nintendo_layout else "RT / R2"
 		_: return "Axis %d" % event.axis
 
 
@@ -188,6 +237,8 @@ func _glyph_path(event: InputEvent) -> String:
 		stem = KEY_STEMS.get(code, "key_" + OS.get_keycode_string(code).to_lower())
 	elif event is InputEventMouseButton:
 		stem = MOUSE_STEMS.get((event as InputEventMouseButton).button_index, "")
+	elif current_device == DEVICE_NINTENDO:
+		return ""  # No Nintendo icon set: callers fall back to the text label.
 	elif event is InputEventJoypadButton:
 		folder = String(current_device)
 		var entry: Array = JOY_BUTTONS.get((event as InputEventJoypadButton).button_index, [])
@@ -216,25 +267,30 @@ func _axis_stem(event: InputEventJoypadMotion) -> String:
 
 func _axis_label(event: InputEventJoypadMotion) -> String:
 	var ps := current_device == DEVICE_PLAYSTATION
+	var nintendo := current_device == DEVICE_NINTENDO
 	match event.axis:
 		JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y:
 			return "Left Stick"
 		JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y:
 			return "Right Stick"
 		JOY_AXIS_TRIGGER_LEFT:
-			return "L2" if ps else "LT"
+			return "ZL" if nintendo else ("L2" if ps else "LT")
 		JOY_AXIS_TRIGGER_RIGHT:
-			return "R2" if ps else "RT"
+			return "ZR" if nintendo else ("R2" if ps else "RT")
 	return "Axis %d" % event.axis
 
 
 func _set_device(device: StringName) -> void:
 	if device == current_device:
 		return
+	if device != DEVICE_KEYBOARD_MOUSE:
+		set_nintendo_layout(device == DEVICE_NINTENDO)
 	current_device = device
 	device_changed.emit(device)
 
 
-func _on_joy_connection_changed(_device: int, connected: bool) -> void:
-	if not connected and is_gamepad():
+func _on_joy_connection_changed(device: int, connected: bool) -> void:
+	if connected:
+		set_nintendo_layout(device_for_joy_name(Input.get_joy_name(device)) == DEVICE_NINTENDO)
+	elif is_gamepad():
 		_set_device(DEVICE_KEYBOARD_MOUSE)

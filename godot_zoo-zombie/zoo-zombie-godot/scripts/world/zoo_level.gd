@@ -6,6 +6,16 @@ extends Node3D
 
 @onready var player_spawn: Marker3D = $Markers/PlayerSpawn
 @onready var map: Node3D = $NavigationRegion3D/ZooMap
+@onready var _environment: Environment = ($WorldEnvironment as WorldEnvironment).environment
+@onready var _sun: DirectionalLight3D = $Sun
+
+## Per effects level (spec 002 RF-76): sun shadow distance (m), ambient occlusion,
+## glow and grass tufts.
+const EFFECTS := {
+	"low": {"shadow_distance": 50.0, "ssao": false, "glow": false, "grass": false},
+	"medium": {"shadow_distance": 80.0, "ssao": false, "glow": true, "grass": true},
+	"high": {"shadow_distance": 120.0, "ssao": true, "glow": true, "grass": true},
+}
 
 
 func get_food_crate_spawns() -> Array[Marker3D]:
@@ -49,12 +59,30 @@ func _markers_in(path: String) -> Array[Marker3D]:
 func _ready() -> void:
 	_restore_vegetation()
 	_build_fall_blockers()
+	_apply_graphics_settings()
+	SettingsManager.setting_changed.connect(func(section: String, key: String, _value: Variant) -> void:
+		if section == "graphics" and key in ["effects_quality", "brightness"]:
+			_apply_graphics_settings())
 	# Visual layer 2 is reserved for the static zoo map so the minimap viewport can
 	# render the environment without drawing moving actors a second time.
 	for visual: VisualInstance3D in map.find_children("*", "VisualInstance3D", true, false):
 		visual.layers = 1 << 1
 	if map is VisualInstance3D:
 		(map as VisualInstance3D).layers = 1 << 1
+
+
+func _apply_graphics_settings() -> void:
+	var level: String = str(SettingsManager.get_value("graphics", "effects_quality"))
+	var effects: Dictionary = EFFECTS.get(level, EFFECTS["medium"])
+	_sun.directional_shadow_max_distance = effects["shadow_distance"]
+	_environment.ssao_enabled = effects["ssao"]
+	_environment.glow_enabled = effects["glow"]
+	_environment.glow_intensity = 0.4
+	_environment.glow_bloom = 0.0
+	for grass: MultiMeshInstance3D in map.find_children("MM_PASTO*", "MultiMeshInstance3D", true, false):
+		grass.visible = effects["grass"]
+	_environment.adjustment_enabled = true
+	_environment.adjustment_brightness = clampf(float(SettingsManager.get_value("graphics", "brightness")), 0.5, 1.5)
 
 
 ## Closes the map-edge openings with trees and invisible walls (RF-114).

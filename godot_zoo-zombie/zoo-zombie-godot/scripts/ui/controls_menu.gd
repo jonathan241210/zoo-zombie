@@ -48,6 +48,10 @@ func _ready() -> void:
 	_gamepad_header.text = tr("CONTROLS_GAMEPAD")
 	_back_button.text = tr("CONTROLS_EXIT")
 	_build_rows()
+	# Hold a stick, the D-pad or the arrow keys to scroll the table (RF-100).
+	var gamepad_scroll := GamepadScroll.new()
+	gamepad_scroll.name = "GamepadScroll"
+	_scroll.add_child(gamepad_scroll)
 	_back_button.pressed.connect(func() -> void: back_requested.emit())
 	InputGlyphs.device_changed.connect(_refresh_bindings)
 	get_viewport().size_changed.connect(_update_panel_layout)
@@ -74,12 +78,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		back_requested.emit()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"ui_down"):
-		_scroll.scroll_vertical += 40
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"ui_up"):
-		_scroll.scroll_vertical = maxi(_scroll.scroll_vertical - 40, 0)
 		get_viewport().set_input_as_handled()
 
 
