@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CrosshairConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/crosshair_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+color = Color(1, 1, 1, 0.9)
+enemy_color = Color(1, 0.2, 0.15, 1)
+aim_range = 30.0
+aim_checks_per_second = 30.0
+outline_color = Color(0, 0, 0, 0.75)
+arm_length = 9.0
+gap = 6.0
+thickness = 2.0
+dot_radius = 1.6

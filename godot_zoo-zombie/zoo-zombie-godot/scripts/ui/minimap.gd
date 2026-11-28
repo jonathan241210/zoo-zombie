@@ -5,6 +5,8 @@ extends Control
 @export var player: PlayerController
 @export var level: ZooLevel
 @export var config: MinimapConfig
+## Optional: draws enclosures in the colour of their animal (spec 003 RF-11, RF-12).
+@export var enclosures: EnclosureRegistry
 
 @onready var _map_viewport: SubViewport = $MapViewport
 @onready var _camera_pivot: Node3D = $MapViewport/CameraPivot
@@ -29,6 +31,7 @@ func _ready() -> void:
 	_map_camera.rotation.x = -PI * 0.5
 	_map_texture.texture = _map_viewport.get_texture()
 	_overlay.configure(player, config, level.get_food_warehouse_markers())
+	_overlay.enclosures = enclosures
 	EventBus.animal_registered.connect(_overlay.register_animal)
 	InputGlyphs.device_changed.connect(_on_device_changed)
 	_update_layout()

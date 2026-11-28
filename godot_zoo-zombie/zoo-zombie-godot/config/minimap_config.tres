@@ -19,3 +19,7 @@ border_color = Color(0.92, 0.82, 0.42, 1)
 north_color = Color(1, 1, 1, 1)
 warehouse_marker_color = Color(0.18, 0.95, 0.28, 1)
 warehouse_marker_radius = 6.0
+pin_animals_to_edge = true
+enclosure_marker_size = 16.0
+destroyed_enclosure_color = Color(0.35, 0.35, 0.35, 1)
+refuge_marker_color = Color(1, 1, 1, 0.95)

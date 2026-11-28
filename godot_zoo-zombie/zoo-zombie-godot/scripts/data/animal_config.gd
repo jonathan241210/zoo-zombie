@@ -10,7 +10,7 @@ extends Resource
 @export var home_enclosure: String = "REC_HEX_CENTRAL"
 @export var max_health: float = 100.0
 ## Whether direct attacks from the player can damage this animal.
-@export var player_damageable: bool = true
+@export var player_damageable: bool = false
 ## Seconds without hunger damage after eating.
 @export var grace_period: float = 120.0
 @export var starvation_damage_per_second: float = 0.8

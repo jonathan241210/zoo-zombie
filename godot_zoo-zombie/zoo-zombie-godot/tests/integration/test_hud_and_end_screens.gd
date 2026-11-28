@@ -115,3 +115,53 @@ func test_defeat_screen_after_both_animals_die() -> void:
 	assert_false(screen.won)
 	assert_eq((screen.get_node("%EndTitle") as Label).text, "Derrota")
 	assert_string_contains((screen.get_node("%StatsLabel") as Label).text, "Estado final · Jirafa: Murió")
+
+
+func test_animal_cards_are_always_visible_far_away() -> void:
+	# RF-101: cards show regardless of distance.
+	player.global_position = Vector3(500.0, 50.0, 500.0)
+	await wait_seconds(0.3)
+	for id: StringName in [&"giraffe", &"elephant"]:
+		assert_true(_indicator_for(_animal(id)).visible, String(id))
+
+
+func test_crosshair_hides_while_carrying() -> void:
+	# RF-10C, CA-27.
+	var crosshair: Crosshair = game.get_node("HUD/Crosshair")
+	assert_true(crosshair.visible)
+	EventBus.player_carry_changed.emit(true)
+	assert_false(crosshair.visible)
+	EventBus.player_carry_changed.emit(false)
+	assert_true(crosshair.visible)
+
+
+func test_crosshair_turns_red_when_aiming_at_a_zombie() -> void:
+	# RF-10C, CA-27: red while aiming at an enemy, before firing.
+	var crosshair: Crosshair = game.get_node("HUD/Crosshair")
+	var camera := get_viewport().get_camera_3d()
+	var ahead := -camera.global_basis.z
+	ahead.y = 0.0
+	ahead = ahead.normalized()
+	var spawner: ZombieSpawner = game.get_node("ZombieSpawner")
+	spawner.spawn_jitter = 0.0
+	var zombie := spawner.spawn_at(player.global_position + ahead * 5.0, false)
+	zombie.set_physics_process(false)
+	# Aim at the zombie's chest.
+	var chest := zombie.global_position + Vector3.UP * 1.2
+	camera.look_at(chest, Vector3.UP)
+	await wait_physics_frames(4)
+	assert_true(crosshair.is_on_enemy(), "red over a zombie")
+	camera.look_at(chest + Vector3.UP * 30.0, Vector3.UP)
+	await wait_physics_frames(4)
+	assert_false(crosshair.is_on_enemy(), "back to normal when aiming at the sky")
+
+
+func test_minimap_draws_each_enclosure_with_its_animal() -> void:
+	# Spec 003 RF-11: occupied enclosures known to the overlay.
+	var overlay: MinimapOverlay = game.get_node("HUD/Minimap").get_node("%Overlay")
+	assert_not_null(overlay.enclosures)
+	var occupied := 0
+	for enclosure in overlay.enclosures.get_all():
+		if enclosure.occupant is Animal:
+			occupied += 1
+	assert_eq(occupied, 2)

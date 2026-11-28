@@ -1,6 +1,6 @@
 class_name AnimalHealthHud
 extends Control
-## Shows one compact card per living animal near the player (RF-101): enclosure
+## Shows one compact card per living animal (always, or only near the player) (RF-101): enclosure
 ## integrity, health and status.
 
 @export var player: PlayerController
@@ -30,7 +30,8 @@ func _process(delta: float) -> void:
 			_indicators.erase(key)
 			continue
 		var animal := key as Animal
-		var in_range := animal.global_position.distance_to(player.global_position) <= config.visible_distance
+		var in_range := config.always_visible \
+			or animal.global_position.distance_to(player.global_position) <= config.visible_distance
 		var should_show := in_range and not animal.health.is_dead
 		indicator.visible = should_show
 		if should_show:

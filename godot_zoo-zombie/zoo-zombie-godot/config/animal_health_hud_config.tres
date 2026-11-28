@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_config")
+always_visible = true
 visible_distance = 12.0
 update_frequency = 10.0
 bar_width = 210.0

@@ -68,13 +68,12 @@ func test_weak_state_below_threshold() -> void:
 	assert_almost_eq(elephant.get_move_speed(), normal_speed, 0.001)
 
 
-func test_player_weapons_do_not_hurt_the_giraffe() -> void:
-	# CA-17 (RF-28): the shotgun finds no health pool on the giraffe.
-	var giraffe := _animal(&"giraffe")
-	var elephant := _animal(&"elephant")
-	assert_false(giraffe.can_receive_damage_from(player))
-	assert_null(HealthComponent.find_for_hit(giraffe, player))
-	assert_not_null(HealthComponent.find_for_hit(elephant, player), "the exception is per species")
+func test_player_weapons_do_not_hurt_any_animal() -> void:
+	# CA-17 (RF-28): player weapons find no health pool on either animal.
+	for id: StringName in [&"giraffe", &"elephant"]:
+		var animal := _animal(id)
+		assert_false(animal.can_receive_damage_from(player), String(id))
+		assert_null(HealthComponent.find_for_hit(animal, player), String(id))
 
 
 func test_death_emits_then_removes_animal_and_feeder() -> void:

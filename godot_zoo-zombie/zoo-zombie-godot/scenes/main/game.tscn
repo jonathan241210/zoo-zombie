@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/levels/zoo_level.tscn" id="2_level"]
@@ -31,6 +31,8 @@
 [ext_resource type="Script" path="res://scripts/ui/objective_markers.gd" id="29_markers"]
 [ext_resource type="Resource" path="res://config/objective_marker_config.tres" id="30_marker_config"]
 [ext_resource type="PackedScene" path="res://scenes/ui/end_screen.tscn" id="31_end_screen"]
+[ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="32_crosshair"]
+[ext_resource type="Resource" path="res://config/crosshair_config.tres" id="33_crosshair_config"]
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -76,12 +78,25 @@ score_manager = NodePath("../../ScoreManager")
 [node name="AnimalHealthHud" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("16_animal_health_hud")]
 player = NodePath("../../Player")
 
-[node name="Minimap" parent="HUD" node_paths=PackedStringArray("player", "level") instance=ExtResource("15_minimap")]
+[node name="Minimap" parent="HUD" node_paths=PackedStringArray("player", "level", "enclosures") instance=ExtResource("15_minimap")]
 player = NodePath("../../Player")
 level = NodePath("../../ZooLevel")
+enclosures = NodePath("../../EnclosureRegistry")
 
 [node name="WaveHud" parent="HUD" node_paths=PackedStringArray("waves") instance=ExtResource("25_wave_hud")]
 waves = NodePath("../../WaveManager")
+
+[node name="Crosshair" type="Control" parent="HUD" node_paths=PackedStringArray("player")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("32_crosshair")
+config = ExtResource("33_crosshair_config")
+player = NodePath("../../Player")
 
 [node name="ObjectiveMarkers" type="Control" parent="HUD" node_paths=PackedStringArray("player", "enclosures")]
 layout_mode = 3

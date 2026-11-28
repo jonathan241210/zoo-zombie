@@ -6,6 +6,7 @@ var player: PlayerController
 var config: MinimapConfig
 var animals: Array[Animal] = []
 var warehouses: Array[Marker3D] = []
+var enclosures: EnclosureRegistry
 
 
 func configure(
@@ -41,6 +42,7 @@ func _draw() -> void:
 	draw_colored_polygon(cone_points, config.cone_color)
 	draw_arc(center, radius - 2.0, 0.0, TAU, 96, config.border_color, 2.0, true)
 	_draw_player(center, heading)
+	_draw_enclosures(center, radius)
 	_draw_animals(center, radius)
 	_draw_warehouses(center, radius)
 	_draw_north(center, radius, -yaw if config.rotate_map_with_player else 0.0)
@@ -52,13 +54,60 @@ func _draw_animals(center: Vector2, radius: float) -> void:
 		if not is_instance_valid(animal):
 			continue
 		var point := _map_point(animal.global_position, center, radius, visible_radius)
-		if point.distance_to(center) > radius - config.animal_marker_radius:
-			continue
-		var color := config.giraffe_marker_color if animal.config.animal_id == &"giraffe" else config.elephant_marker_color
+		var edge := radius - config.animal_marker_radius - 3.0
+		var pinned := point.distance_to(center) > edge
+		if pinned:
+			if not config.pin_animals_to_edge:
+				continue
+			point = center + (point - center).normalized() * edge
+		var color := _animal_color(animal)
 		if animal.state == Animal.State.DEAD:
 			color = config.dead_animal_marker_color
 		draw_circle(point, config.animal_marker_radius, Color(0.08, 0.08, 0.08, 0.9))
 		draw_circle(point, config.animal_marker_radius - 1.5, color)
+		if pinned:
+			# Small tick outward marks it as "off the map, this way".
+			var outward := (point - center).normalized()
+			draw_line(point + outward * config.animal_marker_radius,
+				point + outward * (config.animal_marker_radius + 4.0), color, 2.0)
+
+
+func _animal_color(animal: Animal) -> Color:
+	return config.giraffe_marker_color if animal.config.animal_id == &"giraffe" else config.elephant_marker_color
+
+
+## Occupied enclosures as squares in their animal's colour, always visible (pinned to the
+## edge when far); destroyed ones grey; free refuges hollow while an animal is loose.
+func _draw_enclosures(center: Vector2, radius: float) -> void:
+	if enclosures == null:
+		return
+	var any_escaped := false
+	for animal in animals:
+		if is_instance_valid(animal) and animal.is_escaped():
+			any_escaped = true
+	var visible_radius := _visible_radius()
+	var half := config.enclosure_marker_size * 0.5
+	var edge := radius - config.enclosure_marker_size - 3.0
+	var free := enclosures.free_refuges()
+	for enclosure in enclosures.get_all():
+		var occupant := enclosure.occupant as Animal
+		var has_animal := occupant != null and is_instance_valid(occupant) and not enclosure.is_destroyed
+		var is_free_refuge := any_escaped and free.has(enclosure)
+		if not has_animal and not enclosure.is_destroyed and not is_free_refuge:
+			continue
+		var point := _map_point(enclosure.global_position, center, radius, visible_radius)
+		if point.distance_to(center) > edge:
+			if not has_animal or not config.pin_animals_to_edge:
+				continue
+			point = center + (point - center).normalized() * edge
+		var rect := Rect2(point - Vector2(half, half), Vector2(half, half) * 2.0)
+		if is_free_refuge:
+			draw_rect(rect, config.refuge_marker_color, false, 2.0)
+		elif enclosure.is_destroyed:
+			draw_rect(rect, config.destroyed_enclosure_color)
+		else:
+			draw_rect(rect.grow(1.5), Color(0.08, 0.08, 0.08, 0.9))
+			draw_rect(rect, _animal_color(occupant))
 
 
 func _draw_warehouses(center: Vector2, radius: float) -> void:

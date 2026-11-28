@@ -19,5 +19,13 @@ extends Resource
 @export var elephant_marker_color: Color = Color(0.35, 0.78, 0.95, 1.0)
 @export var dead_animal_marker_color: Color = Color(0.48, 0.48, 0.48, 1.0)
 @export var animal_marker_radius: float = 6.0
+## Animals (and so their enclosures) outside the visible radius stay pinned to the
+## minimap edge, pointing toward them, so the player always knows where they are.
+@export var pin_animals_to_edge: bool = true
+## Enclosure squares: drawn in the colour of the animal inside (RF-11). Destroyed ones
+## turn grey; free refuges show as hollow squares while an animal is loose (RF-12).
+@export var enclosure_marker_size: float = 16.0
+@export var destroyed_enclosure_color: Color = Color(0.35, 0.35, 0.35, 1.0)
+@export var refuge_marker_color: Color = Color(1.0, 1.0, 1.0, 0.95)
 @export var warehouse_marker_color: Color = Color(0.18, 0.95, 0.28, 1.0)
 @export var warehouse_marker_radius: float = 6.0

@@ -2,6 +2,8 @@ class_name AnimalHealthHudConfig
 extends Resource
 ## Proximity and presentation settings for animal health rows in the HUD.
 
+## Show every living animal's card at all times. When false, only within visible_distance.
+@export var always_visible: bool = true
 @export var visible_distance: float = 12.0
 @export var update_frequency: float = 10.0
 @export var bar_width: float = 210.0
