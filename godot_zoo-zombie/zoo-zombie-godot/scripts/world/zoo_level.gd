@@ -48,12 +48,29 @@ func _markers_in(path: String) -> Array[Marker3D]:
 
 func _ready() -> void:
 	_restore_vegetation()
+	_build_fall_blockers()
 	# Visual layer 2 is reserved for the static zoo map so the minimap viewport can
 	# render the environment without drawing moving actors a second time.
 	for visual: VisualInstance3D in map.find_children("*", "VisualInstance3D", true, false):
 		visual.layers = 1 << 1
 	if map is VisualInstance3D:
 		(map as VisualInstance3D).layers = 1 << 1
+
+
+## Closes the map-edge openings with trees and invisible walls (RF-114).
+func _build_fall_blockers() -> void:
+	var trees: Array[Mesh] = _vegetation_meshes("MM_ARBOL_Conifera")
+	var bushes: Array[Mesh] = _vegetation_meshes("MM_ARBUSTO")
+	for blocker: FallBlocker in find_children("*", "FallBlocker", true, false):
+		blocker.build(trees, bushes, 1 << 1)
+
+
+func _vegetation_meshes(prefix: String) -> Array[Mesh]:
+	var meshes: Array[Mesh] = []
+	for node: MultiMeshInstance3D in map.find_children(prefix + "*", "MultiMeshInstance3D", true, false):
+		if node.multimesh != null and node.multimesh.mesh != null:
+			meshes.append(node.multimesh.mesh)
+	return meshes
 
 
 ## Re-applies vegetation instance transforms saved as metadata by the map post-import

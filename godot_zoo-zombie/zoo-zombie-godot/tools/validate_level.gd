@@ -74,7 +74,8 @@ func _report(ok: bool, message: String) -> void:
 func _all_markers(node: Node) -> Array[Marker3D]:
 	var result: Array[Marker3D] = []
 	for child in node.get_children():
-		if child is Marker3D:
+		# Fall blockers are walls, not spawn points.
+		if child is Marker3D and not child is FallBlocker:
 			result.append(child)
 		result.append_array(_all_markers(child))
 	return result

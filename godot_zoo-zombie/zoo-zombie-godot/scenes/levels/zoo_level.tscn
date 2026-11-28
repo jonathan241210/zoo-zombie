@@ -1,8 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/zoo_level.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://assets/models/map/zoo_map.glb" id="2_map"]
 [ext_resource type="NavigationMesh" path="res://assets/models/map/zoo_navmesh.res" id="3_navmesh"]
+[ext_resource type="Script" path="res://scripts/world/fall_blocker.gd" id="20_fall_blocker"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.36, 0.42, 0.5, 1)
@@ -188,3 +189,27 @@ position = Vector3(-71.2, 1.6, 10.0)
 
 [node name="NorthWest" type="Marker3D" parent="Markers/ZombieSpawns"]
 position = Vector3(-53.5, 1.6, -44.5)
+
+[node name="FallBlockers" type="Node3D" parent="Markers"]
+
+[node name="NotchWest" type="Marker3D" parent="Markers/FallBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 1.5, 15.1)
+script = ExtResource("20_fall_blocker")
+width = 6.0
+
+[node name="WalkwayEnd" type="Marker3D" parent="Markers/FallBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 4.4, 36.6)
+script = ExtResource("20_fall_blocker")
+width = 1.8
+wall_thickness = 3.6
+use_bushes = true
+
+[node name="WestGate" type="Marker3D" parent="Markers/FallBlockers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -68.1, 1.5, 68.0)
+script = ExtResource("20_fall_blocker")
+width = 7.0
+
+[node name="EastCorner" type="Marker3D" parent="Markers/FallBlockers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.1, 1.5, -47.5)
+script = ExtResource("20_fall_blocker")
+width = 6.0
