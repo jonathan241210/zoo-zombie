@@ -1,6 +1,6 @@
 extends Node
 ## Performance probe for CA-15. Inactive unless the game is launched with `-- --perf`.
-## Tours the level viewpoints (player spawn + food crate spawns), spinning the camera
+## With 16 hunting zombies alive (CA-15). Tours the level viewpoints (player spawn + food crate spawns), spinning the camera
 ## 360° at each one, with VSync off at 1920x1080, then prints a summary and quits.
 ##   Godot --path . -- --perf
 
@@ -10,6 +10,11 @@ const RESOLUTION := Vector2i(1920, 1080)
 
 @export var level: ZooLevel
 @export var player: PlayerController
+@export var zombies: ZombieSpawner
+@export var waves: WaveManager
+@export var tutorial: TutorialPopup
+## Zombies kept alive during the measurement (CA-15: the wave maximum).
+@export var zombie_count: int = 16
 
 var _viewpoints: Array[Transform3D] = []
 var _index := -1
@@ -33,6 +38,18 @@ func _ready() -> void:
 	for marker in level.get_food_crate_spawns():
 		_viewpoints.append(marker.global_transform)
 	player.input_enabled = false
+	waves.enabled = false
+	set_process(false)
+	_start.call_deferred()
+
+
+func _start() -> void:
+	# The match starts paused behind the tutorial; dismiss it so the world runs.
+	tutorial._continue_game()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	zombies.spawn_random(zombie_count)
+	set_process(true)
 	_next_viewpoint()
 
 
@@ -61,6 +78,8 @@ func _next_viewpoint() -> void:
 		_report()
 		return
 	player.respawn_at(_viewpoints[_index])
+	# The probe measures rendering and AI, not combat: keep the player alive.
+	player.health.reset(1.0e9)
 	player.input_enabled = false
 
 
@@ -69,6 +88,7 @@ func _report() -> void:
 	sorted.sort()
 	var worst_count := maxi(1, floori(sorted.size() / 100.0))
 	var worst := sorted.slice(sorted.size() - worst_count)
+	print("[perf] zombies_alive=%d" % zombies.alive_count())
 	print("[perf] resolution=%s frames=%d avg_fps=%.1f low1%%_fps=%.1f min_fps=%.1f max_draw_calls=%d max_primitives=%d" % [
 		DisplayServer.window_get_size(), sorted.size(), _average_fps(_frame_times),
 		_average_fps(worst), 1.0 / sorted[-1], _max_draw_calls, _max_primitives])

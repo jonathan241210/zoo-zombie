@@ -125,7 +125,10 @@ player = NodePath("../../Player")
 
 [node name="TutorialPopup" parent="HUD" instance=ExtResource("28_tutorial")]
 
-[node name="PerfProbe" type="Node" parent="." node_paths=PackedStringArray("level", "player")]
+[node name="PerfProbe" type="Node" parent="." node_paths=PackedStringArray("level", "player", "zombies", "waves", "tutorial")]
 script = ExtResource("4_perf")
 level = NodePath("../ZooLevel")
 player = NodePath("../Player")
+zombies = NodePath("../ZombieSpawner")
+waves = NodePath("../WaveManager")
+tutorial = NodePath("../HUD/TutorialPopup")
