@@ -165,3 +165,13 @@ func test_minimap_draws_each_enclosure_with_its_animal() -> void:
 		if enclosure.occupant is Animal:
 			occupied += 1
 	assert_eq(occupied, 2)
+
+
+func test_reload_sound_starts_and_stops_with_the_reload() -> void:
+	# RF-10D.
+	var audio: GameAudio = game.get_node("GameAudio")
+	var shotgun: Shotgun = player.get_node("Shotgun")
+	shotgun.reload_started.emit()
+	assert_true(audio._reload_player.playing)
+	shotgun.reload_cancelled.emit()
+	assert_false(audio._reload_player.playing)

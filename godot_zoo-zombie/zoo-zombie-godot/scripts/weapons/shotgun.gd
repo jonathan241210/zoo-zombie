@@ -4,6 +4,9 @@ extends Node
 
 signal fired
 signal reloaded
+signal reload_started
+## A reload was interrupted (weapon switch, picking up food).
+signal reload_cancelled
 signal hit_confirmed(target: Node)
 
 @export var config: ShotgunConfig
@@ -65,6 +68,7 @@ func reload() -> bool:
 	is_reloading = true
 	_reload_generation += 1
 	var generation := _reload_generation
+	reload_started.emit()
 	var tween := create_tween()
 	tween.tween_property(view_model, "position:y", view_model.position.y + 0.12, config.reload_time * 0.35)
 	tween.tween_property(view_model, "position:y", view_model.position.y, config.reload_time * 0.65)
@@ -90,6 +94,7 @@ func cancel_reload() -> void:
 	if is_reloading:
 		_reload_generation += 1
 		is_reloading = false
+		reload_cancelled.emit()
 
 
 func _on_carry_state_changed(state: PlayerCarry.State) -> void:

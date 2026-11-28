@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/levels/zoo_level.tscn" id="2_level"]
@@ -33,6 +33,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/end_screen.tscn" id="31_end_screen"]
 [ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="32_crosshair"]
 [ext_resource type="Resource" path="res://config/crosshair_config.tres" id="33_crosshair_config"]
+[ext_resource type="Script" path="res://scripts/systems/game_audio.gd" id="34_game_audio"]
+[ext_resource type="Resource" path="res://config/game_audio_config.tres" id="35_game_audio_config"]
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -67,6 +69,12 @@ zombie_scene = ExtResource("21_zombie")
 [node name="WaveManager" type="Node" parent="."]
 script = ExtResource("23_waves")
 config = ExtResource("24_wave_set")
+
+[node name="GameAudio" type="Node" parent="." node_paths=PackedStringArray("player", "shotgun")]
+script = ExtResource("34_game_audio")
+config = ExtResource("35_game_audio_config")
+player = NodePath("../Player")
+shotgun = NodePath("../Player/Shotgun")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

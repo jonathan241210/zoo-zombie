@@ -37,7 +37,7 @@ Inventario de modelos 3D y audio: qué hay, qué se usa, qué falta y cómo se r
 | `weak` de la jirafa y del elefante | `blender_zoo-zombie/scripts/prepare/prepare_giraffe.py` y `prepare_elephant.py` | No viene en la descarga |
 | `reload` de la escopeta | En Godot por código (Tween), `scripts/weapons/shotgun.gd` | No viene en la descarga |
 | Golpe del hacha | En Godot por código (Tween), `scripts/player/view_model.gd` | `E_Martillo` saca el brazo de la cámara |
-| Sonidos provisionales: `shotgun_fire`, `axe_swing`, `axe_hit` y `ammo_pickup` (`assets/audio/sfx/` del proyecto Godot) | `tools/generate_sfx.py` (síntesis con la biblioteca estándar de Python, semilla fija) | No había SFX; son obra propia sin licencia de terceros y se pueden reemplazar por grabaciones |
+| Sonidos provisionales: `shotgun_fire`, `axe_swing`, `axe_hit`, `ammo_pickup`, `shotgun_reload`, `dry_fire`, `weapon_switch`, `crate_pickup`, `crate_drop`, `eating`, `animal_cry`, `fence_hit`, `fence_break`, `zombie_attack`, `zombie_death`, `player_hurt`, `wave_horn`, `break_chime`, `victory` y `defeat` (`assets/audio/sfx/` del proyecto Godot) | `tools/generate_sfx.py` (síntesis con la biblioteca estándar de Python, semilla fija) | No había SFX; son obra propia sin licencia de terceros y se pueden reemplazar por grabaciones |
 
 ## Opcional (para más adelante)
 

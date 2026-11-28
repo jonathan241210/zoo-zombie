@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="GameAudioConfig" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/game_audio_config.gd" id="1_config"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shotgun_reload.wav" id="2_shotgun_reload"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/dry_fire.wav" id="3_dry_fire"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapon_switch.wav" id="4_weapon_switch"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crate_pickup.wav" id="5_crate_pickup"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/crate_drop.wav" id="6_crate_drop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/eating.wav" id="7_eating"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/animal_cry.wav" id="8_animal_cry"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fence_hit.wav" id="9_fence_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fence_break.wav" id="10_fence_break"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/zombie_attack.wav" id="12_zombie_attack"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/zombie_death.wav" id="13_zombie_death"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player_hurt.wav" id="14_player_hurt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wave_horn.wav" id="15_wave_horn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/break_chime.wav" id="16_break_chime"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/victory.wav" id="17_victory"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/defeat.wav" id="18_defeat"]
+
+[resource]
+script = ExtResource("1_config")
+reload = ExtResource("2_shotgun_reload")
+dry_fire = ExtResource("3_dry_fire")
+weapon_switch = ExtResource("4_weapon_switch")
+crate_pickup = ExtResource("5_crate_pickup")
+crate_drop = ExtResource("6_crate_drop")
+eating = ExtResource("7_eating")
+animal_cry = ExtResource("8_animal_cry")
+fence_hit = ExtResource("9_fence_hit")
+fence_break = ExtResource("10_fence_break")
+zombie_attack = ExtResource("12_zombie_attack")
+zombie_death = ExtResource("13_zombie_death")
+player_hurt = ExtResource("14_player_hurt")
+wave_horn = ExtResource("15_wave_horn")
+break_chime = ExtResource("16_break_chime")
+victory = ExtResource("17_victory")
+defeat = ExtResource("18_defeat")
+fence_hit_interval = 0.6
+weapon_volume_db = -4.0
+world_volume_db = 0.0
+zombie_volume_db = 2.0
+announcement_volume_db = -6.0
