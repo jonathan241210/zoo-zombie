@@ -44,9 +44,9 @@ Esta spec **amplía** los requisitos RF-46 y RF-104 de la spec 001 (marcadores h
 
 | ID | Elemento | Icono y comportamiento |
 |---|---|---|
-| RF-10 | **Jirafa** y **elefante** | Un punto distinto por animal, en su posición actual y siempre visible dentro del radio del minimapa. El color distingue jirafa y elefante; si muere, el punto pasa a gris. Los estados débil y escapado se añadirán cuando esos estados existan en el sistema de animales. |
-| RF-11 | **Recintos ocupados** | Contorno del recinto. Parpadea en rojo si está **bajo ataque** (RF-103 de la spec 001). Se oscurece si está destruido. |
-| RF-12 | **Refugios libres** | Icono de refugio en cada refugio libre e intacto. Solo se resaltan mientras haya un animal escapado. |
+| RF-10 | **Jirafa** y **elefante** | Un punto distinto por animal, en su posición actual. **Siempre visible**: si queda fuera del radio, se fija al borde del minimapa apuntando hacia él, así el jugador siempre sabe dónde están el animal y su recinto (`pin_animals_to_edge`). El color distingue jirafa y elefante; si muere, el punto pasa a gris. Los estados débil y escapado se añadirán cuando esos estados existan en el sistema de animales. |
+| RF-11 | **Recintos ocupados** | Cuadrado del **color de su animal** (naranja la jirafa, azul el elefante) con el punto del animal encima cuando está dentro, para identificar cada recinto. Siempre visible: fijado al borde si está lejos. Gris si está destruido. *(El parpadeo en rojo bajo ataque queda pendiente.)* |
+| RF-12 | **Refugios libres** | Cuadrado blanco hueco en cada refugio libre e intacto. Solo aparecen mientras haya un animal escapado. |
 | RF-13 | **Cajas de alimento** | Icono de caja en cada caja activa. |
 | RF-14 | **Cajas de munición** | Icono de munición **solo cuando el jugador está dentro del alcance de la luz de la caja** (RF-59 de la spec 001). No se revelan desde lejos, para conservar la exploración. |
 | RF-15 | **Zombis** | Punto rojo pequeño en cada zombi **dentro de un radio de detección** configurable. Los destructores se distinguen del resto. |

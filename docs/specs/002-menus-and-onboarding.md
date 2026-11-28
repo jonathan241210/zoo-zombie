@@ -113,12 +113,13 @@ Estos requisitos amplían el RF-103 de la spec 001.
 
 | ID | Requisito |
 |---|---|
-| RF-70 | **Gráficos:** modo de ventana (ventana / pantalla completa / sin bordes), resolución, VSync, límite de FPS (30 / 60 / 120 / sin límite), calidad de sombras (baja / media / alta), escala de renderizado (50–100 %), antialiasing (apagado / FXAA / MSAA 2x) y brillo. |
+| RF-70 | **Gráficos:** calidad gráfica (RF-76), modo de ventana (ventana / pantalla completa / sin bordes), resolución, VSync, límite de FPS (30 / 60 / 120 / sin límite), calidad de sombras (baja / media / alta), escala de renderizado (50–100 %), antialiasing (apagado / FXAA / MSAA 2x) efectos visuales (baja / media / alta: distancia de sombras, oclusión ambiental, resplandor y pasto) y brillo. |
 | RF-71 | **Audio:** volumen general, música, efectos, interfaz; silenciar al perder el foco de la ventana. |
 | RF-72 | **Controles:** sensibilidad del mouse, sensibilidad del stick, invertir eje Y (por separado para mouse y stick), campo de visión (FOV, 70–100°), vibración del control (sí/no) y acceso a la pantalla informativa de controles. |
 | RF-73 | **Gameplay y accesibilidad:** consejos activados (sí/no), reiniciar consejos, tamaño de los textos de la interfaz (100 / 125 / 150 %), intensidad del movimiento de cámara al disparar (retroceso, 0–100 %), mira visible (sí/no) e idioma (**Español** por defecto / English). |
 | RF-74 | Los cambios se aplican **al momento**. Los cambios de pantalla (resolución o modo de ventana) piden confirmación y se revierten solos a los 10 s si no se confirman. |
-| RF-75 | La configuración se **guarda** en el equipo del jugador y se carga al abrir el juego. Hay un botón **Restaurar valores por defecto** por pestaña. |
+| RF-75 | La configuración se **guarda** en el equipo del jugador y se carga al abrir el juego. Hay un botón **Restaurar valores por defecto** por pestaña. Al guardar aparece un aviso breve "Configuración guardada". |
+| RF-76 | **Calidad gráfica automática y manual:** el juego detecta el equipo (tipo de tarjeta gráfica y procesador) y aplica un preset recomendado: **Baja**, **Media** o **Alta** ("Automática" por defecto, mostrando el preset detectado y el equipo). El jugador puede elegir otro preset o cambiar cada valor a mano para buscar más calidad o más rendimiento; al cambiar un valor del preset la calidad pasa a **Personalizada**. Los ajustes de pantalla (modo, resolución, VSync, FPS, brillo) no los cambia ningún preset. |
 
 ### 4.9 Menú de pausa
 
@@ -142,6 +143,8 @@ Este requisito amplía el RF-107 de la spec 001.
 | ID | Requisito |
 |---|---|
 | RF-100 | Todos los menús se pueden navegar con **mouse, teclado (flechas/Enter/Esc) y gamepad** (stick o cruceta, A/Cruz para aceptar, B/Círculo para volver). Siempre hay un elemento con foco visible. |
+| RF-104 | Con un control de Nintendo, los botones conservan la letra de su función (D-05): A acepta y B vuelve en los menús desde el primer botón que se pulse al abrir el juego. |
+| RF-105 | Las listas largas con barra de desplazamiento se recorren con el control: en **Configuración**, arriba/abajo pasan de opción en opción y la lista se desplaza para mostrar la opción elegida antes de llegar a Restaurar/Volver; en **Controles** (solo texto), mantener el stick o la cruceta desplaza la tabla. El stick derecho desplaza cualquier lista. |
 | RF-101 | Toda la interfaz comparte un **mismo tema visual**: tipografía, colores (estilo zoológico abandonado) y sonidos de navegación y confirmación. |
 | RF-102 | Los textos que ve el jugador están en **español** por defecto, con opción de cambiar a **inglés** (RF-73). Se gestionan con el sistema de traducciones de Godot: ningún texto visible va escrito directamente en el código. |
 | RF-103 | La interfaz se adapta a resoluciones de 1280×720 a 3840×2160 y a relaciones de aspecto de 16:9 y 16:10. |
@@ -195,11 +198,11 @@ Los textos van en el archivo de traducción, en español (principal) y en inglé
 | Moverse | W A S D | Stick izquierdo | Moverse |
 | Mirar | Mouse | Stick derecho | Mirar |
 | Correr (mantener) | Shift izquierdo | L3 | Correr |
-| Saltar | Espacio | B / Círculo | Saltar |
+| Saltar | Espacio | A / Cruz | Saltar |
 | Disparar / golpear | Clic izquierdo | RT / R2 | Disparar / Golpear |
-| Recargar | R | X / Cuadrado | Recargar |
-| Interactuar (recoger, alimentar) | E | A / Cruz | Interactuar |
-| Cambiar arma | Q / rueda del mouse | Y / Triángulo | Cambiar arma |
+| Recargar | R | B / Círculo | Recargar |
+| Interactuar (recoger, alimentar, soltar) | E | Y / Triángulo | Interactuar |
+| Cambiar arma | Q / rueda del mouse | X / Cuadrado | Cambiar arma |
 | Escopeta | 1 | — | Escopeta |
 | Hacha | 2 | — | Hacha |
 | Pausa | Esc | Start / Options | Pausa |
@@ -221,6 +224,7 @@ Los textos van en el archivo de traducción, en español (principal) y en inglé
 - **CA-10:** Toda la interfaz se lee correctamente a 1280×720 y a 4K.
 - **CA-11:** Desde menú principal y pausa, Controles aparece como ventana emergente compacta, muestra todas las acciones (con desplazamiento si hace falta) y vuelve a la pantalla anterior mediante el botón **Salir**, Esc o el botón de volver del gamepad.
 - **CA-12:** Al pulsar Jugar aparece una ventana que explica que hay una jirafa y un elefante, que la comida está en cajas por el mapa y que hay que alimentarlos y protegerlos de zombis y hambre. El juego permanece pausado; al pulsar **Comenzar** desaparece el tutorial y empieza la secuencia previa a las oleadas.
+- **CA-13:** La primera vez que se abre el juego, Configuración > Gráficos muestra "Automática" con el preset recomendado para el equipo; elegir Baja, Media o Alta cambia sombras, escala, antialiasing y efectos al momento, y cambiar uno de esos valores a mano deja la calidad en "Personalizada". Todo se conserva al reiniciar el juego.
 
 ## 9. Fuera de alcance
 
@@ -235,4 +239,7 @@ Los textos van en el archivo de traducción, en español (principal) y en inglé
 |---|---|---|---|
 | D-01 | Idioma de los textos del juego | **Español** por defecto, con opción de inglés | ✅ Confirmado (2026-11-17) |
 | D-02 | Tutorial | Ventana breve al comenzar + consejos contextuales, sin nivel de tutorial aparte | ✅ Confirmado (2026-11-20) |
+| D-03 | Calidad gráfica | Preset automático según el equipo, con opción manual (petición del usuario) | ✅ Confirmado (2026-11-28) |
+| D-04 | Botones del gamepad | B recarga y Y interactúa (petición del usuario); A salta y X cambia de arma para que no se repita ningún botón. En los menús A acepta y B vuelve | ✅ Confirmado (2026-11-28) |
+| D-05 | Controles de Nintendo (Switch Pro, Joy-Con) | Tienen A/B y X/Y en posiciones cruzadas respecto a Xbox. Se detectan por nombre y se intercambian esos botones para que cada acción conserve su **letra**: A acepta y salta, B vuelve y recarga, Y interactúa, X cambia de arma; los textos muestran las letras de Nintendo (ZR, L/R, +/-). Sin iconos propios: solo texto | ✅ Confirmado (2026-11-28) |
 | S-03 | Fondo del menú | Recorrido lento de cámara por el mapa real | Supuesto |

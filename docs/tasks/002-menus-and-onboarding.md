@@ -27,9 +27,14 @@ Convenciones: `[ ]` pendiente · `[x]` hecha · `[P]` paralelizable. **Ninguna f
 
 ## Fase C: Configuración y controles
 
-- [ ] T-C01 Crear `settings_menu.tscn` con pestañas Graphics, Audio, Controls y Gameplay, y widgets reutilizables — RF-70 a RF-73
+- [ ] T-C01 Crear `settings_menu.tscn` con pestañas Graphics, Audio, Controls y Gameplay, y widgets reutilizables — RF-70 a RF-73 (**Gráficos hecho**: `scenes/ui/menus/settings_menu.tscn`, accesible desde el menú principal y la pausa; faltan Audio, Controles y Gameplay)
+- [x] T-C08 Presets de calidad Baja/Media/Alta, detección automática del equipo y paso a Personalizada al cambiar un valor; efectos visuales aplicados por el nivel — RF-70, RF-76, CA-13 (`SettingsManager.detect_quality_preset()`, `tests/test_settings_manager.gd`, `tests/integration/test_settings_menu.gd`)
+- [x] T-C09 Menús con gamepad: A acepta y B vuelve (`ui_accept`/`ui_cancel` en el `InputMap`); nuevos botones por defecto B recargar, Y interactuar, A saltar, X cambiar arma — RF-100, §7 (`tests/test_gamepad_bindings.gd`)
+- [x] T-C10 Aviso "Configuración guardada" al cambiar o restaurar un valor — RF-75
+- [x] T-C11 Distribución Nintendo: detectar el control por nombre, intercambiar A↔B y X↔Y en el `InputMap` y mostrar letras de Nintendo — RF-104, D-05 (`InputGlyphs.set_nintendo_layout()`, `tests/test_gamepad_bindings.gd`)
+- [x] T-C12 Desplazamiento con el control en Configuración (foco encadenado fila por fila y `follow_focus`) y en Controles (`GamepadScroll`) — RF-105
 - [ ] T-C02 Confirmación con reversión a los 10 s para los cambios de pantalla — RF-74
-- [ ] T-C03 Botón "Restaurar valores por defecto" por pestaña — RF-75
+- [ ] T-C03 Botón "Restaurar valores por defecto" por pestaña — RF-75 (hecho en Gráficos)
 - [x] T-C04 Crear `controls_menu.tscn`: tabla informativa de todas las acciones con asignaciones de teclado/mouse y gamepad, iconos y descripciones — RF-60, RF-62
 - [x] T-C05 Conectar la pantalla de controles desde el menú principal y el menú de pausa — RF-61
 - [x] T-C05a Convertir Controles en una ventana emergente compacta y adaptable con todas las filas en una tabla desplazable — RF-63

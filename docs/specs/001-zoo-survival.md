@@ -1,6 +1,6 @@
 # Spec 001: Supervivencia en el zoológico
 
-**Estado:** Fase 4, monedas, suministro de comida e indicador de vida animal aprobados; nuevas propuestas de HUD y puntos de comida documentadas, implementación pendiente · **Versión:** 0.7 · **Fecha:** 2026-11-23
+**Estado:** Fases 1 a 9 implementadas; Fase 10 verificada salvo las pruebas de juego manuales (T-100, T-101) · **Versión:** 0.8 · **Fecha:** 2026-11-28
 **Plan:** [`plans/001-zoo-survival.md`](../plans/001-zoo-survival.md) · **Tareas:** [`tasks/001-zoo-survival.md`](../tasks/001-zoo-survival.md)
 
 ---
@@ -91,7 +91,7 @@ La dificultad nace de un dilema constante: **combatir, alimentar o rescatar**.
 | RF-25 | Si el jugador está **CARGANDO** cerca del comedero de un animal contenido, aparece la indicación "Alimentar (E)". Al interactuar: la caja se consume; si al animal le falta vida, la recupera en la cantidad configurable sin exceder el máximo; si tiene la vida completa, no se cura. En ambos casos se reinicia la saciedad. Se reproduce la animación de comer, se agregan monedas y el jugador vuelve a **ARMADO**. |
 | RF-26 | Un animal escapado **no se puede alimentar** hasta que vuelva a estar en un recinto. |
 | RF-27 | Cuando la vida del animal baja de un umbral configurable (% de vida), pasa al estado **DÉBIL**: animación propia, movimiento más lento y alerta en el HUD. |
-| RF-28 | El daño causado por armas del jugador no reduce la vida de la jirafa. La propiedad se configura por especie para permitir excepciones futuras. |
+| RF-28 | El daño causado por armas del jugador no reduce la vida de **ningún animal** (jirafa ni elefante). La propiedad se configura por especie (`player_damageable`, por defecto desactivada). |
 | RF-29 | Al morir, el animal emite su señal de muerte, reproduce la animación y luego se elimina de la escena junto con su comedero. |
 
 ### 5.4 Recintos destructibles
@@ -192,10 +192,13 @@ La dificultad nace de un dilema constante: **combatir, alimentar o rescatar**.
 | ID | Requisito |
 |---|---|
 | RF-100 | El HUD muestra: vida del jugador, munición (cargador / reserva), contador de monedas, oleada (1/3, 2/3, 3/3), tiempo de supervivencia e indicador de transporte de alimento. |
-| RF-101 | Al acercarse a un animal, el HUD muestra una tarjeta compacta con su **barra verde de vida** y, cuando tiene recinto asignado, una **barra amarilla más pequeña de integridad del recinto**, colocada justo arriba de la barra de vida. Cada barra representa solo la vida o integridad correspondiente. La tarjeta también muestra el estado (**contenido**, **débil**, **escapado**, **cansado**, **siguiéndote** o **muerto**). |
+| RF-101 | El HUD muestra **siempre** (configurable: solo al acercarse) una tarjeta compacta con su **barra verde de vida** y, cuando tiene recinto asignado, una **barra amarilla más pequeña de integridad del recinto**, colocada justo arriba de la barra de vida. Cada barra representa solo la vida o integridad correspondiente. La tarjeta también muestra el estado (**contenido**, **débil**, **escapado**, **cansado**, **siguiéndote** o **muerto**). |
 | RF-108 | El HUD no muestra una barra de saciedad. Después de comer, el periodo de gracia configurable transcurre sin que baje la vida; al terminar, la vida empieza a bajar gradualmente. |
 | RF-10A | **Contador de zombis** junto a la oleada: zombis **vivos** en el mapa y zombis que **faltan por aparecer** en la oleada actual (ej. `Zombis: 7 · Faltan 11`). Los zombis de una horda de zombificación cuentan como vivos. Durante el descanso solo se muestran los vivos. |
 | RF-10B | **Mensajes de acción:** mensajes breves en pantalla que confirman lo que hace el jugador y avisan de lo importante: caja de comida recogida o soltada, animal alimentado, munición recogida (`+4 cartuchos`), munición llena, cargador vacío (con la tecla de recarga), sin munición, arma equipada, armas bloqueadas mientras se carga comida, animal débil, animal muerto, muerte y reaparición del jugador. Tienen un color según su tipo (positivo, informativo, advertencia y peligro), se apilan (máximo configurable), desaparecen solos y un mismo mensaje no se repite antes de un tiempo configurable. Los textos están en español e inglés. |
+| RF-10C | **Mira:** en el centro de la pantalla hay una mira (cuatro trazos y un punto, con contorno) para saber a dónde se apunta. Se pone **roja mientras apunta a un zombi** dentro del alcance de la escopeta (antes de disparar), se oculta mientras se carga comida y se puede desactivar en Configuración (RF-73 de la spec 002). Tamaño y colores configurables. |
+| RF-10D | **Sonidos:** además del disparo, el hacha y la munición, hay sonido de recarga (se corta si la recarga se interrumpe), disparo en vacío, cambio de arma, recoger y soltar caja, animal comiendo, grito del animal al escapar o morir, recinto golpeado y destruido, ataque y muerte de zombi (sin gemidos ambientales, a pedido del usuario), daño al jugador, inicio de oleada, descanso, victoria y derrota. Volúmenes e intervalos configurables. |
+| RF-10E | **Mensajes de controles:** al empezar la partida, y la primera vez que se cambia entre teclado y control, aparecen mensajes que explican los controles con las teclas o botones del dispositivo en uso: "Dispara con RT · Recarga con B", "Recoge, alimenta y suelta comida con Y · Cambia de arma con X", "Salta con A · Corre manteniendo L3" (con teclado: clic izquierdo, R, E, Q, Espacio, Shift). |
 | RF-109 | El HUD muestra el icono del arma equipada. Con la escopeta, la munición aparece como `cargador / reserva`; con el hacha, como `∞`. Cuando el cargador está vacío o la reserva está baja (umbral configurable), cambia de color. |
 | RF-102 | Hay indicaciones contextuales: "Recoger (E)" junto a una caja y "Alimentar (E)" junto al comedero mientras se carga una caja. El icono cambia según el dispositivo: teclado o gamepad. |
 | RF-103 | Hay avisos visuales al empezar cada oleada, al iniciar el descanso, cuando un recinto está bajo ataque, cuando un recinto se destruye y cuando un animal muere. |
@@ -212,6 +215,12 @@ La dificultad nace de un dilema constante: **combatir, alimentar o rescatar**.
 | RF-111 | Las animaciones que falten se crean en Blender por script, o en Godot por código (Tween) si son simples. Lista de animaciones faltantes: debilidad y muerte de la jirafa y del elefante, y recarga de la escopeta. |
 | RF-112 | Los modelos que no existan descargados se generan con **scripts Python en Blender**: un script por modelo, con utilidades comunes. Son la caja de alimento, la caja de munición y los dos comederos. |
 | RF-113 | Animaciones necesarias por modelo: **animales**: reposo, caminar, correr, comer, débil y muerte. **Zombi**: caminar, correr, atacar, recibir golpe y morir. **Brazos en primera persona**: reposo, disparo, recarga, sacar arma, sostener caja y golpe de hacha. El golpe reutiliza la animación `E_Martillo` del rig de brazos, con `hacha.glb` sujeta a la mano. |
+
+### 5.14 Límites del mapa
+
+| ID | Requisito |
+|---|---|
+| RF-114 | El jugador no puede salir del mapa ni caer al vacío. Las aberturas del borde (huecos en la cerca exterior, el final de la pasarela elevada) se cierran con **árboles** (arbustos sobre la pasarela) y un muro invisible más alto que el salto. Las aberturas se detectan con `tools/find_fall_gaps.gd`, que recorre el suelo accesible caminando y saltando desde el punto de aparición. |
 
 ## 6. Valores configurables (valores iniciales sugeridos)
 
@@ -354,7 +363,7 @@ La recaptura, las penalizaciones por muerte y el valor configurable por recoger 
 - **CA-11:** Los zombis rodean obstáculos para llegar a su objetivo y atacan al jugador aunque cargue una caja.
 - **CA-12:** La munición se agota y se repone con la que sueltan los zombis y con las cajas del mapa. Nunca supera la reserva máxima. Las cajas del mapa aparecen en puntos aleatorios y se distinguen por su luz.
 - **CA-16:** El hacha se puede usar sin límite, golpea hasta 2 zombis por golpe con el daño configurado y no se puede usar mientras se carga una caja.
-- **CA-17:** La jirafa no pierde vida cuando recibe perdigones de la escopeta del jugador.
+- **CA-17:** Ni la jirafa ni el elefante pierden vida cuando reciben perdigones de la escopeta o golpes del hacha del jugador.
 - **CA-18:** Con vida incompleta, alimentar cura y reinicia la saciedad; con la vida completa, solo reinicia la saciedad.
 - **CA-19:** El temporizador de hambre corre sin indicador de saciedad en la fila próxima; al agotarse empieza la pérdida de vida a la tasa configurada.
 - **CA-20:** Al llegar a cero de vida, el animal emite el evento de muerte, termina su animación y desaparecen tanto el animal como su comedero.
@@ -362,7 +371,11 @@ La recaptura, las penalizaciones por muerte y el valor configurable por recoger 
 - **CA-22:** El HUD muestra el saldo de monedas; sube 5 por cada zombi eliminado y 5 por alimentar a cualquier animal, conserva las recompensas y penalizaciones configuradas para recapturas y muertes, y nunca baja de cero.
 - **CA-23:** Solo hay dos bodegas, alejadas de los recintos y del punto de aparición. Al inicio hay cinco cajas; cuando se agotan se muestra un aviso y reaparece como máximo una cada 30 s.
 - **CA-24:** El indicador cercano muestra únicamente la vida del animal; tras alimentarlo, su vida no baja durante 120 s. El hambre inicia el daño gradual después de ese periodo.
-- **CA-25:** Al acercarse a un animal contenido, se muestran su barra verde de vida y, justo arriba, una barra amarilla más pequeña de integridad del recinto. El daño al recinto solo actualiza la barra amarilla; el daño al animal solo actualiza la verde. La tarjeta no muestra una barra de saciedad.
+- **CA-25:** En todo momento, para cada animal contenido, se muestran su barra verde de vida y, justo arriba, una barra amarilla más pequeña de integridad del recinto. El daño al recinto solo actualiza la barra amarilla; el daño al animal solo actualiza la verde. La tarjeta no muestra una barra de saciedad.
+- **CA-27:** La mira se ve en el centro de la pantalla durante la partida, se pone roja al apuntar a un zombi a 30 m o menos (sin necesidad de disparar) y desaparece al cargar una caja.
+- **CA-28:** Recorriendo el mapa, caminando o saltando, no hay ningún borde por el que el jugador pueda caer al vacío (`tools/find_fall_gaps.gd` informa 0 bordes al vacío).
+- **CA-29:** Al recargar suena la recarga y se corta si se cambia de arma; los eventos de RF-10D tienen sonido en el bus de efectos.
+- **CA-30:** Al empezar la partida con el control conectado, los mensajes nombran RT, B, Y, X, A y L3; con teclado nombran clic izquierdo, R, E, Q, Espacio y Shift.
 - **CA-26:** Antes de implementar nuevos puntos de comida, se revisan las zonas tipo quiosco del modelo. Los puntos accesibles que respeten la distancia a recintos y aparición pueden usarse para agrupar cajas en pequeños montones, conservando el máximo y el intervalo de reposición globales; se documentan las ubicaciones y cantidades concretas tras revisar el mapa.
 - **CA-13:** Todos los valores de la sección 6 se pueden cambiar en recursos `.tres` sin tocar el código.
 - **CA-14:** El juego se puede jugar completo tanto con teclado y mouse como con gamepad.
@@ -411,3 +424,4 @@ La recaptura, las penalizaciones por muerte y el valor configurable por recoger 
 | S-05 | Marcadores de refugios | Los marcadores hacia los refugios libres solo aparecen mientras hay un animal escapado (`refuges_only_while_escaped`, configurable), para no llenar la pantalla cuando no hacen falta | ⏳ Supuesto (validar jugando) |
 | S-06 | Textos de estado del animal | Se usan formas sin género para concordar con jirafa y elefante: "En su recinto", "Débil", "Escapó", "Sin fuerzas", "Te sigue" y "Murió" | ⏳ Supuesto (validar) |
 | S-07 | Salir desde la pausa y el final | "Salir" vuelve al menú principal; no hay diálogo de confirmación hasta que exista el de la spec 002 (T-B03) | ⏳ Supuesto (validar) |
+| D-20 | Cambios pedidos tras la Fase 9 | Mira en pantalla; ningún animal recibe daño del jugador; la vida de los animales siempre visible; los animales en el minimapa siempre visibles, fijados al borde cuando están lejos; árboles que cierran los huecos del borde del mapa; recintos en el minimapa del color de su animal; mira roja al apuntar a un zombi; más sonidos | ✅ Confirmado (2026-11-28) |

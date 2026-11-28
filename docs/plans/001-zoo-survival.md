@@ -172,6 +172,11 @@ zoo-zombie-godot/
 | **Oleadas** | `WaveManager` + `WaveSchedule` (lógica pura del cronograma: cuenta regresiva → oleada → descanso → … → terminado; devuelve cuántos zombis toca crear en cada paso). El `WaveManager` reparte destructores según la proporción de la oleada de forma determinista, publica `wave_started`, `wave_break_started` y `zombie_count_changed`, y llama a `GameManager.finish_victory()` al terminar la oleada 3 si queda un animal vivo. `WaveHud` muestra oleada, tiempo y contador. `ZombieSpawner` aplica el intervalo, el máximo de vivos, la proporción de destructores y los multiplicadores. Los zombis vivos persisten entre oleadas |
 | **Monedas** | `ScoreManager` escucha `zombie_killed`, `coins_earned`, `animal_recaptured`, `player_died` y `animal_died`; suma/resta las cantidades configurables de `ScoreConfig`/`AnimalConfig`, nunca baja de 0 y emite `score_changed`. Se usa un único saldo de monedas, sin gasto en esta versión |
 | **HUD** | `CanvasLayer` que solo escucha señales. `PlayerStatusHud` muestra vida, icono del arma y munición (colores de `PlayerStatusHudConfig`: reserva baja y cargador vacío), monedas, tiempo de supervivencia e indicador de carga. `AnimalHealthHud` muestra una tarjeta compacta por animal cercano, con una barra amarilla más pequeña de integridad del recinto justo arriba de la barra verde de vida animal, más el estado (`Animal.get_status_key()`); ambas barras leen sus `HealthComponent` y se actualizan de forma independiente; no se muestra saciedad. `ObjectiveMarkers` dibuja marcadores en pantalla (flecha en el borde si el objetivo queda fuera) hacia los animales escapados y los refugios libres, con `ObjectiveMarkerConfig`. `EndScreen` muestra victoria o derrota con las estadísticas de `GameManager`, pausa el juego y ofrece reiniciar o salir al menú; el menú de pausa ofrece continuar, controles, reiniciar y salir |
+| **Sonido** | `GameAudio` (nodo en `game.tscn`) escucha `EventBus` y las señales `reload_started`/`reload_cancelled` de la escopeta, el daño del jugador y el estado de los zombis, y reproduce con `Sfx` los sonidos de `GameAudioConfig`. Los sonidos se generan con `tools/generate_sfx.py` |
+| **Calidad gráfica** | `SettingsManager` guarda `quality_preset` (`auto`, `low`, `medium`, `high`, `custom`) y `effects_quality`. `detect_quality_preset()` decide según `RenderingServer.get_video_adapter_type()`/nombre y núcleos. `ZooLevel` aplica los efectos (distancia de sombras del sol, SSAO, resplandor, pasto) y el brillo. `SettingsMenu` muestra los valores y guarda al cambiar |
+| **Mensajes de controles** | `ControlHints` (nodo en el HUD) espera a que se cierre el tutorial y manda por `ActionFeed` tres mensajes con las teclas o botones de `InputGlyphs`; los repite la primera vez que se usa el otro tipo de dispositivo |
+| **Mira** | `Crosshair` (`Control` en el HUD) dibuja cuatro trazos y un punto con contorno; lanza un rayo desde la cámara (30 veces por segundo, alcance de la escopeta) y se pone roja si lo primero que toca es un zombi; `player_carry_changed` para ocultarse y `SettingsManager` (`gameplay/crosshair`). Valores en `CrosshairConfig` |
+| **Límites del mapa** | `FallBlocker` (`Marker3D`) en `Markers/FallBlockers` del nivel: `ZooLevel` le pasa las mallas de coníferas y arbustos del mapa y el bloqueador crea una fila de árboles y un `StaticBody3D` invisible (capa 1) a lo ancho de la abertura. Las aberturas se encontraron con `tools/find_fall_gaps.gd` |
 | **Mensajes de acción** | `ActionFeed` (`scenes/ui/action_feed.tscn`) en el HUD: solo escucha señales de `EventBus` (`food_crate_picked_up`, `food_crate_dropped`, `ammo_collected`, `ammo_reserve_full`, `weapon_empty`, `action_blocked`, `animal_fed`, `animal_weak_changed`, `animal_died`, `weapon_changed`, `player_died` y `player_respawned`) y las convierte en textos traducidos. `ActionFeedConfig` define duración, desvanecido, máximo visible, tiempo antes de repetir y colores por tipo. Los mensajes de un animal usan claves por especie (`MSG_FED_GIRAFFE`) para concordar el artículo en español |
 
 En la Fase 4, `AnimalNeeds` mantiene el temporizador de hambre independiente de `HealthComponent`. Empieza lleno para dar el periodo de gracia configurable de 120 s. Alimentar cura solo si la vida está por debajo del máximo, pero siempre reinicia el temporizador. Al agotarse, `AnimalNeeds` aplica daño gradual. La fila próxima del HUD muestra solo vida y no dibuja saciedad.
@@ -184,7 +189,7 @@ La escopeta consulta `Animal.can_receive_damage_from(source)` antes de aplicar d
 
 ### 2.6 Input map
 
-Acciones (en inglés) con teclado/mouse y gamepad: `move_forward`, `move_back`, `move_left`, `move_right`, `look_up`, `look_down`, `look_left`, `look_right`, `sprint`, `fire`, `reload`, `switch_weapon`, `weapon_1`, `weapon_2`, `interact` y `pause`. El HUD detecta el último dispositivo usado para mostrar el icono correcto.
+Acciones (en inglés) con teclado/mouse y gamepad (botones por defecto en la spec 002 §7; `ui_accept` y `ui_cancel` incluyen A y B del gamepad): `move_forward`, `move_back`, `move_left`, `move_right`, `look_up`, `look_down`, `look_left`, `look_right`, `sprint`, `fire`, `reload`, `switch_weapon`, `weapon_1`, `weapon_2`, `interact` y `pause`. El HUD detecta el último dispositivo usado para mostrar el icono correcto.
 
 ---
 
@@ -309,7 +314,43 @@ La Fase 5 puede avanzar en paralelo con la 3 y la 4.
 - **Pruebas unitarias (GUT):** cubren la lógica pura: `HealthComponent`, `AnimalNeeds`, `Stamina`, `AmmoState`, `WaveSchedule`, `ScoreManager` y la elección de refugio de `EnclosureRegistry`. Se ejecutan en modo headless.
 - **Escenas de prueba** (`scenes/tests/`): una por sistema. Por ejemplo, un zombi contra un recinto, o un animal escapado con zombis cerca.
 - **Pruebas manuales por fase:** checklist con los criterios de aceptación de la spec.
-- **Rendimiento:** monitor de Godot en el mapa completo con 16 zombis.
+- **Rendimiento:** `Godot --path . res://scenes/main/game.tscn -- --perf` recorre el mapa a 1920×1080 sin VSync con 16 zombis vivos e imprime FPS y draw calls.
+- **Límites del mapa:** `Godot --headless --path . -s tools/find_fall_gaps.gd` recorre el suelo accesible (caminando y saltando) e informa los bordes al vacío; debe dar 0.
+
+### 5.1 Verificación de la Fase 10 (2026-11-28)
+
+Suite GUT: 123 pruebas, todas pasan. Rendimiento con 16 zombis: 193 FPS de promedio, 119 en el 1 % más lento, 96 mínimo (Apple M3, 1920×1080).
+
+| CA | Evidencia | Estado |
+|---|---|---|
+| CA-01 | `test_player_carry`, `test_full_feeding_loop` | ✅ |
+| CA-02 | `test_weak_state_below_threshold`, `test_satiety_drains_then_hunger_damage_starts` | ✅ |
+| CA-03 | `test_full_feeding_loop`, `test_score_manager` | ✅ |
+| CA-04 | `test_destroyed_enclosure_releases_the_animal`, `test_breaker_hits_occupied_enclosure...` | ✅ |
+| CA-05 | `test_escaped_animal_flees_and_gets_tired`, `test_zombie_attacks_escaped_animal` | ✅ |
+| CA-06 | `test_lure_and_recapture_in_a_free_refuge` | ✅ |
+| CA-07 | `test_dead_animal_turns_into_a_horde`, `test_defeat_when_both_animals_die`, `test_defeat_screen_after_both_animals_die` | ✅ |
+| CA-08 | `test_player_dies_and_respawns_at_cafeteria`, `test_penalties_subtract_but_never_below_zero` | ✅ |
+| CA-09 | `test_three_waves_then_victory`, `test_project_config_has_exactly_three_waves`, `test_zombie_counter_is_published` | ✅ |
+| CA-10 | `test_three_waves_then_victory`, `test_victory_screen_shows_stats_and_pauses` | ✅ |
+| CA-11 | `test_alerted_zombie_chases_the_player`, `test_zombie_attacks_player_even_while_carrying` | ✅ |
+| CA-12 | `test_ammo_state`, `test_ammo_pickup_fills_reserve...`, `test_ammo_spawn_director` | ✅ |
+| CA-13 | Revisión: los valores de diseño nuevos (HUD, mira, marcadores, bloqueadores) viven en `.tres` o en `@export` de escena | ✅ |
+| CA-14 | Partida completa con teclado/mouse y con gamepad | ⏳ Manual (T-100) |
+| CA-15 | `-- --perf` con 16 zombis | ✅ |
+| CA-16 | `test_weapons` (hacha) | ✅ |
+| CA-17 | `test_player_weapons_do_not_hurt_any_animal` | ✅ |
+| CA-18 a CA-20 | `test_animal_lifecycle` | ✅ |
+| CA-21 | `test_action_feed` | ✅ |
+| CA-22 | `test_score_manager` | ✅ |
+| CA-23 | `test_food_crate_director`; falta confirmarlo jugando (T-108) | ⏳ Manual |
+| CA-24 | `test_satiety_drains_then_hunger_damage_starts` | ✅ |
+| CA-25 | `test_card_bars_update_independently`, `test_animal_cards_are_always_visible_far_away` | ✅ |
+| CA-26 | Depende de T-111/T-112 (puntos de comida en quioscos) | ⏳ Pendiente |
+| CA-27 | `test_crosshair_hides_while_carrying_and_flashes_on_hit` | ✅ |
+| CA-28 | `tools/find_fall_gaps.gd` (0 bordes al vacío), `test_fall_blockers` | ✅ |
+
+Pendiente conocido fuera de esta fase: `tools/validate_level.gd` marca el `FeederAnchor` de `REC_HEX_SUR_5` como bloqueado por colisión del mapa (ya ocurría antes).
 
 ## 6. Riesgos
 
