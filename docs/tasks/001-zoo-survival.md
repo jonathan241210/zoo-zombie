@@ -130,6 +130,7 @@ Convenciones:
 - [x] T-093 Agregar indicaciones contextuales con icono según el dispositivo — RF-102 (ya cubierto por `InteractionPrompt` + `InputGlyphs`)
 - [x] T-094 Agregar avisos (oleada, descanso, recinto atacado o destruido, animal muerto) y marcadores hacia los animales escapados y los refugios — RF-103, RF-104 (los avisos los da `ActionFeed`; marcadores en `ObjectiveMarkers` con `config/objective_marker_config.tres`)
 - [x] T-095 Crear las pantallas de victoria y derrota, y el menú de pausa — RF-105 a RF-107 (`scenes/ui/end_screen.tscn`; la pausa suma Reiniciar y Salir al menú; `tests/integration/test_hud_and_end_screens.gd`)
+- [x] T-102 Hacer que el menú de pausa actualice el estado de `GameManager` para congelar el reloj de supervivencia — RF-10F, RF-107, CA-31 (`scripts/ui/pause_menu.gd`; falta verificación manual en el juego)
 - [x] T-099 Mensajes de acción: `ActionFeed`, `ActionFeedConfig`, señales nuevas en `EventBus` y textos en el CSV, con pruebas — RF-10B, CA-21 (se adelanta a pedido del usuario) (`scenes/ui/action_feed.tscn`, `config/action_feed_config.tres`, `tests/integration/test_action_feed.gd`)
 - [x] T-096 Verificar — CA-10 (`test_three_waves_then_victory`, `test_victory_screen_shows_stats_and_pauses`; la partida completa a mano queda en T-100)
 
@@ -151,6 +152,14 @@ Convenciones:
 - [x] T-118 Recintos en el minimapa como cuadrados del color de su animal, grises si están destruidos y refugios libres huecos mientras hay un animal escapado — spec 003 RF-11, RF-12
 - [x] T-119 Mira roja al apuntar a un zombi dentro de 30 m (en lugar del destello al acertar) — RF-10C, CA-27
 - [x] T-120 Sonidos de recarga, disparo en vacío, cambio de arma, cajas, comer, animales, recintos, zombis, daño, oleadas, victoria y derrota con `GameAudio` y `GameAudioConfig` — RF-10D, CA-29
+
+## Ajuste solicitado: hacer más visible el hambre durante la primera oleada
+
+- [x] Ajustar periodo de gracia a 45 s y daño por hambre a 1.5 puntos/s en ambos animales y actualizar spec/plan — RF-22, CA-02, CA-24.
+
+## Ajuste solicitado: penalización proporcional por muerte del jugador
+
+- [x] Cambiar la penalización fija de 100 monedas por 20 % del saldo al morir, configurable y redondeado hacia abajo; actualizar spec/plan — RF-81, RF-91, CA-08.
 - [x] T-121 Quitar los gemidos ambientales de los zombis; se conservan ataque, muerte y el resto — RF-10D
 - [x] T-122 Mensajes de controles al empezar y al cambiar de dispositivo (`ControlHints`, `config/control_hints_config.tres`) — RF-10E, CA-30
 

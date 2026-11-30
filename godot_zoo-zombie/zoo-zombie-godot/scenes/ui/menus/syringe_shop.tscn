@@ -1,0 +1,301 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/syringe_shop.gd" id="1_shop"]
+[ext_resource type="Resource" path="res://config/syringe_config.tres" id="2_config"]
+
+[sub_resource type="StyleBoxFlat" id="panel_style"]
+bg_color = Color(0.07, 0.09, 0.1, 0.98)
+border_color = Color(0.46, 0.52, 0.45, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="health_card"]
+bg_color = Color(0.05, 0.1, 0.16, 1)
+border_color = Color(0.22, 0.65, 0.95, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="strength_card"]
+bg_color = Color(0.15, 0.07, 0.08, 1)
+border_color = Color(0.88, 0.28, 0.28, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="adrenaline_card"]
+bg_color = Color(0.06, 0.14, 0.08, 1)
+border_color = Color(0.32, 0.82, 0.38, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="SyringeShop" type="Control" node_paths=PackedStringArray("player", "score_manager")]
+process_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_shop")
+config = ExtResource("2_config")
+player = NodePath("../../Player")
+score_manager = NodePath("../../ScoreManager")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.015, 0.025, 0.03, 0.78)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -285.0
+offset_right = 520.0
+offset_bottom = 285.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("panel_style")
+
+[node name="Padding" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Content" type="VBoxContainer" parent="Panel/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Panel/Padding/Content"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Heading" type="VBoxContainer" parent="Panel/Padding/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Panel/Padding/Content/Header/Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.84, 0.55, 1)
+theme_override_font_sizes/font_size = 32
+text = "Tienda de Efectos"
+
+[node name="Subtitle" type="Label" parent="Panel/Padding/Content/Header/Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.76, 0.72, 1)
+theme_override_font_sizes/font_size = 16
+text = "Gasta monedas para sobrevivir"
+
+[node name="Coins" type="Label" parent="Panel/Padding/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+text = "Monedas: 0"
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Panel/Padding/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+text = "Cerrar"
+
+[node name="Cards" type="HBoxContainer" parent="Panel/Padding/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="HealthCard" type="PanelContainer" parent="Panel/Padding/Content/Cards"]
+custom_minimum_size = Vector2(305, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("adrenaline_card")
+
+[node name="Padding" type="MarginContainer" parent="Panel/Padding/Content/Cards/HealthCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="Details" type="VBoxContainer" parent="Panel/Padding/Content/Cards/HealthCard/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HealthCardName" type="Label" parent="Panel/Padding/Content/Cards/HealthCard/Padding/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.72, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "Salud"
+
+[node name="HealthDescription" type="Label" parent="Panel/Padding/Content/Cards/HealthCard/Padding/Details"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 142)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.88, 0.88, 0.85, 1)
+autowrap_mode = 2
+text = "Paquete de Salud · tecla 4"
+
+[node name="HealthPrice" type="Label" parent="Panel/Padding/Content/Cards/HealthCard/Padding/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Precio: 15"
+
+[node name="HealthCooldown" type="Label" parent="Panel/Padding/Content/Cards/HealthCard/Padding/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.78, 0.58, 1)
+text = "Disponible"
+
+[node name="HealthButton" type="Button" parent="Panel/Padding/Content/Cards/HealthCard/Padding/Details"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Comprar"
+
+[node name="StrengthCard" type="PanelContainer" parent="Panel/Padding/Content/Cards"]
+custom_minimum_size = Vector2(305, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("strength_card")
+
+[node name="Padding" type="MarginContainer" parent="Panel/Padding/Content/Cards/StrengthCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="Details" type="VBoxContainer" parent="Panel/Padding/Content/Cards/StrengthCard/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StrengthCardName" type="Label" parent="Panel/Padding/Content/Cards/StrengthCard/Padding/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.43, 0.4, 1)
+theme_override_font_sizes/font_size = 24
+text = "Fuerza"
+
+[node name="StrengthDescription" type="Label" parent="Panel/Padding/Content/Cards/StrengthCard/Padding/Details"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 142)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.88, 0.88, 0.85, 1)
+autowrap_mode = 2
+text = "Paquete de Fuerza · tecla 5"
+
+[node name="StrengthPrice" type="Label" parent="Panel/Padding/Content/Cards/StrengthCard/Padding/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Precio: 25"
+
+[node name="StrengthCooldown" type="Label" parent="Panel/Padding/Content/Cards/StrengthCard/Padding/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.78, 0.58, 1)
+text = "Disponible"
+
+[node name="StrengthButton" type="Button" parent="Panel/Padding/Content/Cards/StrengthCard/Padding/Details"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Comprar"
+
+[node name="AdrenalineCard" type="PanelContainer" parent="Panel/Padding/Content/Cards"]
+custom_minimum_size = Vector2(305, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("health_card")
+
+[node name="Padding" type="MarginContainer" parent="Panel/Padding/Content/Cards/AdrenalineCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="Details" type="VBoxContainer" parent="Panel/Padding/Content/Cards/AdrenalineCard/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AdrenalineCardName" type="Label" parent="Panel/Padding/Content/Cards/AdrenalineCard/Padding/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.76, 0.28, 1)
+theme_override_font_sizes/font_size = 24
+text = "Adrenalina"
+
+[node name="AdrenalineDescription" type="Label" parent="Panel/Padding/Content/Cards/AdrenalineCard/Padding/Details"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 142)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.88, 0.88, 0.85, 1)
+autowrap_mode = 2
+text = "Paquete de Adrenalina · tecla 3"
+
+[node name="AdrenalinePrice" type="Label" parent="Panel/Padding/Content/Cards/AdrenalineCard/Padding/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Precio: 30"
+
+[node name="AdrenalineCooldown" type="Label" parent="Panel/Padding/Content/Cards/AdrenalineCard/Padding/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.78, 0.58, 1)
+text = "Disponible"
+
+[node name="AdrenalineButton" type="Button" parent="Panel/Padding/Content/Cards/AdrenalineCard/Padding/Details"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Comprar"

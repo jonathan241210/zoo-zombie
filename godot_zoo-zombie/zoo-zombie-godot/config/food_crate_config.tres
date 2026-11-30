@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_script")
-max_active = 5
+max_active = 9
 respawn_delay = 30.0

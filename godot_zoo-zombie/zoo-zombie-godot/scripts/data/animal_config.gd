@@ -12,8 +12,8 @@ extends Resource
 ## Whether direct attacks from the player can damage this animal.
 @export var player_damageable: bool = false
 ## Seconds without hunger damage after eating.
-@export var grace_period: float = 120.0
-@export var starvation_damage_per_second: float = 0.8
+@export var grace_period: float = 45.0
+@export var starvation_damage_per_second: float = 1.5
 @export var heal_per_feeding: float = 50.0
 ## Health ratio below which the animal is weak.
 @export var weak_threshold: float = 0.3

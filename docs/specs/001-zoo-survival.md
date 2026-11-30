@@ -174,7 +174,7 @@ La dificultad nace de un dilema constante: **combatir, alimentar o rescatar**.
 | ID | Requisito |
 |---|---|
 | RF-80 | Si la vida del jugador llega a 0, este reaparece junto a `EST_CAFETERIA` después de un retraso configurable. |
-| RF-81 | Al reaparecer recupera toda su vida y se le resta una penalización configurable al saldo de monedas (el mínimo es 0). |
+| RF-81 | Al reaparecer recupera toda su vida y pierde el porcentaje configurable de monedas indicado para muerte del jugador, calculado sobre el saldo que tenía al morir y redondeado hacia abajo. |
 | RF-82 | Se conserva todo el progreso de la partida: oleada, tiempo, estado de los animales y de los recintos, zombis activos y saldo de monedas. |
 | RF-83 | La muerte del jugador **no** termina la partida. |
 
@@ -183,7 +183,7 @@ La dificultad nace de un dilema constante: **combatir, alimentar o rescatar**.
 | ID | Requisito |
 |---|---|
 | RF-90 | Un contador único de **monedas** registra las recompensas de la partida: +5 por eliminar un zombi y +5 por alimentar a cualquier animal. Los valores son configurables. La recaptura conserva su recompensa configurada. |
-| RF-91 | Se restan monedas (configurables) por muerte del jugador y por muerte de un animal. El contador nunca baja de 0. |
+| RF-91 | La muerte del jugador resta un porcentaje configurable de su saldo actual (20 % inicial, redondeado hacia abajo); la muerte de un animal resta una cantidad configurable. El contador nunca baja de 0. |
 | RF-92 | Recoger munición no da monedas en principio (valor configurable, por defecto 0). |
 | RF-93 | Se registran estas estadísticas: saldo de monedas, zombis eliminados, veces que se alimentó a cada animal, recintos destruidos, recapturas, muertes del jugador y tiempo de supervivencia. |
 
@@ -206,6 +206,7 @@ La dificultad nace de un dilema constante: **combatir, alimentar o rescatar**.
 | RF-105 | **Pantalla de victoria:** saldo total de monedas, zombis eliminados, veces que se alimentó a cada animal, recapturas, estado final de cada animal y tiempo de supervivencia. |
 | RF-106 | **Pantalla de derrota:** indica que ambos animales murieron, además del saldo de monedas y las estadísticas. |
 | RF-107 | Ambas pantallas permiten reiniciar la partida o salir. Hay menú de pausa: continuar, reiniciar y salir. Los menús, la configuración y las instrucciones se detallan en la [spec 002](002-menus-and-onboarding.md). |
+| RF-10F | Al pausar la partida, el tiempo de supervivencia del HUD y de las estadísticas deja de avanzar; al continuar, retoma desde el mismo valor. |
 
 ### 5.13 Modelos 3D y animaciones
 
@@ -284,8 +285,8 @@ Son valores de partida para el balance. Se ajustan probando el juego.
 |---|---|---|
 | Vida máxima | 100 | 140 |
 | Daño de armas del jugador | No | Sí |
-| Periodo de gracia tras comer | 120 s | 120 s |
-| Pérdida de vida tras la gracia | 0.8 /s | 0.8 /s |
+| Periodo de gracia tras comer | 45 s | 45 s |
+| Pérdida de vida tras la gracia | 1.5 /s | 1.5 /s |
 | Vida recuperada por caja | 50 | 60 |
 | Umbral de debilidad | 30 % | 30 % |
 | Velocidad al estar débil (multiplicador) | 0.5 | 0.5 |
@@ -343,7 +344,7 @@ Son valores de partida para el balance. Se ajustan probando el juego.
 | Eliminar un zombi | +5 |
 | Recapturar un animal | +200 |
 | Recoger munición | 0 |
-| Muerte del jugador | −100 |
+| Muerte del jugador | −20 % del saldo actual (redondeado hacia abajo) |
 | Muerte de un animal | −300 |
 
 La recaptura, las penalizaciones por muerte y el valor configurable por recoger munición conservan sus valores existentes en esta tabla. Las monedas no se gastan en esta versión.
@@ -357,7 +358,7 @@ La recaptura, las penalizaciones por muerte y el valor configurable por recoger 
 - **CA-05:** El animal escapado se cansa al correr, se vuelve más lento y los zombis pueden alcanzarlo y dañarlo.
 - **CA-06:** Con una caja en las manos, el animal escapado sigue al jugador. Al entrar a un refugio libre queda contenido, su comedero aparece ahí y se puede alimentar.
 - **CA-07:** Si un animal muere, aparece la horda extra en su posición y la partida continúa. Si mueren ambos, aparece la pantalla de derrota.
-- **CA-08:** Si el jugador muere, reaparece junto a la cafetería con vida completa, se aplica la penalización y todo lo demás sigue igual.
+- **CA-08:** Si el jugador muere, reaparece junto a la cafetería con vida completa y pierde el 20 % de las monedas que tenía al morir, redondeado hacia abajo; el resto de la partida sigue igual.
 - **CA-09:** Hay exactamente 3 oleadas, cada una con sus valores configurados. El HUD muestra 1/3, 2/3 y 3/3, y los zombis vivos pasan de una oleada a otra.
 - **CA-10:** Al terminar la oleada 3 con al menos un animal vivo aparece la pantalla de victoria con todas las estadísticas.
 - **CA-11:** Los zombis rodean obstáculos para llegar a su objetivo y atacan al jugador aunque cargue una caja.
@@ -370,12 +371,13 @@ La recaptura, las penalizaciones por muerte y el valor configurable por recoger 
 - **CA-21:** Al recoger o soltar una caja, alimentar a un animal, recoger munición, cambiar de arma, quedarse sin munición, o cuando un animal se debilita o muere, aparece un mensaje breve en el idioma elegido, con el color de su tipo, que desaparece solo.
 - **CA-22:** El HUD muestra el saldo de monedas; sube 5 por cada zombi eliminado y 5 por alimentar a cualquier animal, conserva las recompensas y penalizaciones configuradas para recapturas y muertes, y nunca baja de cero.
 - **CA-23:** Solo hay dos bodegas, alejadas de los recintos y del punto de aparición. Al inicio hay cinco cajas; cuando se agotan se muestra un aviso y reaparece como máximo una cada 30 s.
-- **CA-24:** El indicador cercano muestra únicamente la vida del animal; tras alimentarlo, su vida no baja durante 120 s. El hambre inicia el daño gradual después de ese periodo.
+- **CA-24:** El indicador cercano muestra únicamente la vida del animal; tras alimentarlo, su vida no baja durante 45 s. El hambre inicia el daño gradual después de ese periodo a 1.5 puntos por segundo.
 - **CA-25:** En todo momento, para cada animal contenido, se muestran su barra verde de vida y, justo arriba, una barra amarilla más pequeña de integridad del recinto. El daño al recinto solo actualiza la barra amarilla; el daño al animal solo actualiza la verde. La tarjeta no muestra una barra de saciedad.
 - **CA-27:** La mira se ve en el centro de la pantalla durante la partida, se pone roja al apuntar a un zombi a 30 m o menos (sin necesidad de disparar) y desaparece al cargar una caja.
 - **CA-28:** Recorriendo el mapa, caminando o saltando, no hay ningún borde por el que el jugador pueda caer al vacío (`tools/find_fall_gaps.gd` informa 0 bordes al vacío).
 - **CA-29:** Al recargar suena la recarga y se corta si se cambia de arma; los eventos de RF-10D tienen sonido en el bus de efectos.
 - **CA-30:** Al empezar la partida con el control conectado, los mensajes nombran RT, B, Y, X, A y L3; con teclado nombran clic izquierdo, R, E, Q, Espacio y Shift.
+- **CA-31:** Al abrir la pausa, el reloj de supervivencia se congela junto con el mundo; al continuar, vuelve a avanzar desde el mismo valor y las estadísticas finales excluyen el tiempo pausado.
 - **CA-26:** Antes de implementar nuevos puntos de comida, se revisan las zonas tipo quiosco del modelo. Los puntos accesibles que respeten la distancia a recintos y aparición pueden usarse para agrupar cajas en pequeños montones, conservando el máximo y el intervalo de reposición globales; se documentan las ubicaciones y cantidades concretas tras revisar el mapa.
 - **CA-13:** Todos los valores de la sección 6 se pueden cambiar en recursos `.tres` sin tocar el código.
 - **CA-14:** El juego se puede jugar completo tanto con teclado y mouse como con gamepad.
@@ -407,7 +409,7 @@ La recaptura, las penalizaciones por muerte y el valor configurable por recoger 
 | D-09 | Reparar recintos | No. Se usa otro recinto (refugio) | ✅ Confirmado |
 | D-10 | Tipo de comida | Cualquier caja sirve para cualquier animal | ✅ Confirmado |
 | D-16 | Suministro de comida | Dos bodegas en Tienda y Veterinaria, 5 cajas iniciales y reposición serial cada 30 s | ✅ Confirmado (2026-11-20) |
-| D-17 | Tiempo sin hambre tras comer | 120 s configurables por animal; la saciedad no se muestra en el indicador próximo | ✅ Confirmado (2026-11-20) |
+| D-17 | Tiempo sin hambre tras comer | 45 s configurables por animal; la saciedad no se muestra en el indicador próximo | ✅ Ajustado por solicitud (2026-11-29) |
 | D-11 | Zombis al terminar una oleada | Siguen activos en la siguiente | ✅ Confirmado |
 | D-12 | Salto | ~~El jugador no puede saltar~~ Reemplazada: el jugador **sí salta** (no cargando una caja). Ver spec 005 | ✅ Confirmado (2026-11-18) |
 | D-16 | Mensajes de acción | Mensajes breves que confirman las acciones del jugador y avisan de eventos de los animales (petición del usuario) | ✅ Confirmado (2026-11-19) |

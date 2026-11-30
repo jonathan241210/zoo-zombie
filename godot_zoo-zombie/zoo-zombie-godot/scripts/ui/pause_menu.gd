@@ -53,13 +53,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _open_pause() -> void:
 	visible = true
-	get_tree().paused = true
+	GameManager.set_paused(true)
 	player.set_mouse_captured(false)
 	_continue_button.grab_focus()
 
 
 func _close_pause() -> void:
-	get_tree().paused = false
+	GameManager.set_paused(false)
 	visible = false
 	_controls.visible = false
 	_settings.visible = false

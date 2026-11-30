@@ -19,11 +19,19 @@ const EFFECTS := {
 
 
 func get_food_crate_spawns() -> Array[Marker3D]:
-	return _markers_in("Markers/FoodCrateSpawns")
+	var result: Array[Marker3D] = []
+	var root := get_node_or_null("Markers/FoodCrateSpawns")
+	if root != null:
+		_collect_markers(root, result)
+	return result
 
 
 func get_food_warehouse_markers() -> Array[Marker3D]:
 	return _markers_in("Markers/FoodWarehouses")
+
+
+func get_food_pile_markers() -> Array[Marker3D]:
+	return _markers_in("Markers/FoodCrateSpawns")
 
 
 ## Candidate points for map ammo crates, in non-obvious spots (RF-58, RF-59).
@@ -54,6 +62,13 @@ func _markers_in(path: String) -> Array[Marker3D]:
 		if child is Marker3D:
 			result.append(child)
 	return result
+
+
+func _collect_markers(parent: Node, result: Array[Marker3D]) -> void:
+	for child in parent.get_children():
+		if child is Marker3D and child.get_child_count() == 0:
+			result.append(child as Marker3D)
+		_collect_markers(child, result)
 
 
 func _ready() -> void:

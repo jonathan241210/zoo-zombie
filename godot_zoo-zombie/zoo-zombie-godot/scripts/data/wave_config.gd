@@ -11,6 +11,8 @@ extends Resource
 @export var max_alive: int = 6
 ## 0-1 share of breakers.
 @export var breaker_ratio: float = 0.2
+@export var target_player_only: bool = false
+@export var single_enclosure_siege: bool = false
 @export var speed_multiplier: float = 1.0
 @export var health_multiplier: float = 1.0
 @export var damage_multiplier: float = 1.0

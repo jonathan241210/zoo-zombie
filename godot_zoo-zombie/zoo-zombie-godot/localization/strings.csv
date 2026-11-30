@@ -190,6 +190,29 @@ MSG_RECAPTURED_ELEPHANT,El elefante está a salvo en un refugio,The elephant is 
 HUD_WAVE_COUNTDOWN,La oleada {wave} empieza en {time},Wave {wave} starts in {time}
 HUD_WAVE_ACTIVE,Oleada {wave}/{total} · {time} · Zombis: {alive} · Faltan {pending},Wave {wave}/{total} · {time} · Zombies: {alive} · Coming {pending}
 HUD_WAVE_BREAK,Descanso · Oleada {wave} en {time} · Zombis: {alive},Break · Wave {wave} in {time} · Zombies: {alive}
+ACTION_OPEN_SHOP,Abrir tienda,Open shop
+ACTION_INJECT_ADRENALINE,Inyectar Adrenalina,Inject Adrenaline
+ACTION_INJECT_HEALTH,Inyectar Salud,Inject Health
+ACTION_INJECT_STRENGTH,Inyectar Fuerza,Inject Strength
+SHOP_TITLE,Tienda de Efectos,Syringe shop
+SHOP_SUBTITLE,Gasta monedas para sobrevivir un poco más,Spend coins to survive a little longer
+SHOP_CLOSE,Cerrar,Close
+SHOP_HEALTH,Salud,Health
+SHOP_STRENGTH,Fuerza,Strength
+SHOP_ADRENALINE,Adrenalina,Adrenaline
+SHOP_HEALTH_DESC,Paquete de {count}. Cada dosis cura {heal}; con {threshold} de vida o menos cura {bonus} extra. Tecla 4.,Pack of {count}. Each dose heals {heal}; at {threshold} health or less, heals {bonus} extra. Key 4.
+SHOP_STRENGTH_DESC,Paquete de {count}. Cada dosis da fuerza durante {time} s y permite cargar dos cajas. Tecla 5.,Pack of {count}. Each dose grants strength for {time} s and lets you carry two crates. Key 5.
+SHOP_ADRENALINE_DESC,Paquete de {count}. Cada dosis da invulnerabilidad y velocidad por {time} s; ralentiza zombis. Tecla 3.,Pack of {count}. Each dose grants invulnerability and speed for {time} s; slows zombies. Key 3.
+SHOP_PRICE,Precio: {price},Price: {price}
+SHOP_BUY,Comprar,Buy
+SHOP_COOLDOWN,Disponible en {time} s,Available in {time} s
+SHOP_NOT_ENOUGH,Monedas insuficientes,Not enough coins
+SHOP_READY,Lista para comprar,Ready to buy
+SHOP_ADRENALINE_FULL,Inventario lleno,Inventory is full
+SHOP_ADRENALINE_CHARGES,Dosis: {count},Doses: {count}
+SHOP_EFFECT_ADRENALINE,Adrenalina: {time} s,Adrenaline: {time} s
+SHOP_EFFECT_STRENGTH,Fuerza: {time} s,Strength: {time} s
+SHOP_CARRY_COUNT,Cajas de comida: {count},Food crates: {count}
 HUD_WAVE_DONE,¡Sobreviviste a las {total} oleadas!,You survived all {total} waves!
 MSG_WAVE_STARTED,¡Oleada {wave}/{total}! Protege a los animales,Wave {wave}/{total}! Protect the animals
 MSG_WAVE_FINAL,¡Oleada final {wave}/{total}! Resiste,Final wave {wave}/{total}! Hold on

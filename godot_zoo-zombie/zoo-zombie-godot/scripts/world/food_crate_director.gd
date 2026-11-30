@@ -1,7 +1,7 @@
 class_name FoodCrateDirector
 extends Node
-## Keeps a fixed food stock in the two warehouses (spec 001 RF-10, RF-13): fills its
-## configured slots at match start and serializes replenishment through one global queue.
+## Keeps the configured stock in three food piles near the animal enclosures, filling the
+## available slots at match start and serializing replenishment through one global queue.
 
 signal crate_spawned(crate: FoodCrate)
 
@@ -18,7 +18,7 @@ var _supply_unavailable := false
 
 
 func _ready() -> void:
-	EventBus.player_carry_changed.connect(_on_player_carry_changed)
+	EventBus.player_carry_count_changed.connect(_on_player_carry_count_changed)
 
 
 func setup(spawn_points: Array[Marker3D]) -> void:
@@ -79,8 +79,8 @@ func _on_dropped_crate_removed(crate: FoodCrate) -> void:
 	_refresh_supply_state()
 
 
-func _on_player_carry_changed(is_carrying: bool) -> void:
-	_carried_crates = 1 if is_carrying else 0
+func _on_player_carry_count_changed(crate_count: int) -> void:
+	_carried_crates = maxi(crate_count, 0)
 	_refresh_supply_state()
 
 

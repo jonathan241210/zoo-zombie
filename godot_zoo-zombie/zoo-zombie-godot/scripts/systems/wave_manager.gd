@@ -52,13 +52,15 @@ func _spawn_wave_zombie() -> void:
 	if _breakers_spawned < roundi(spawned * wave.breaker_ratio):
 		role = Zombie.Role.BREAKER
 		_breakers_spawned += 1
-	spawner.spawn_wave_zombie(role, wave, config.min_spawn_distance)
+	spawner.spawn_wave_zombie(role, wave, config.min_spawn_distance, schedule.wave_index)
 
 
 func _on_phase_changed(phase: WaveSchedule.Phase, wave_index: int) -> void:
 	match phase:
 		WaveSchedule.Phase.WAVE:
 			_breakers_spawned = 0
+			if spawner != null:
+				spawner.set_active_wave(config.waves[wave_index], wave_index)
 			EventBus.wave_started.emit(wave_index + 1)
 		WaveSchedule.Phase.BREAK:
 			EventBus.wave_break_started.emit(wave_index + 1)

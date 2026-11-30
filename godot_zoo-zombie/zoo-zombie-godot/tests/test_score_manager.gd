@@ -10,7 +10,7 @@ func before_each() -> void:
 	config.zombie_kill = 5
 	config.recapture = 200
 	config.ammo_pickup = 0
-	config.player_death_penalty = 100
+	config.player_death_penalty_ratio = 0.2
 	config.animal_death_penalty = 300
 	manager = ScoreManager.new()
 	manager.config = config
@@ -43,7 +43,7 @@ func test_ammo_pickup_gives_nothing_by_default() -> void:
 func test_penalties_subtract_but_never_below_zero() -> void:
 	EventBus.animal_recaptured.emit(&"giraffe", null)
 	EventBus.player_died.emit()
-	assert_eq(manager.coins, 100)
+	assert_eq(manager.coins, 160)
 	EventBus.animal_died.emit(&"elephant", Vector3.ZERO)
 	assert_eq(manager.coins, 0)
 	EventBus.player_died.emit()

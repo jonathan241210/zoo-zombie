@@ -12,6 +12,8 @@ signal zombie_spawned(zombie: Zombie)
 
 var target: Node3D = null
 var selector: ZombieTargetSelector = null
+var active_wave_config: WaveConfig
+var active_wave_index := -1
 var _points: Array[Marker3D] = []
 
 
@@ -21,9 +23,15 @@ func setup(points: Array[Marker3D], new_target: PlayerController, registry: Encl
 	selector = ZombieTargetSelector.new(new_target, registry)
 
 
+func set_active_wave(wave: WaveConfig, wave_index: int) -> void:
+	active_wave_config = wave
+	active_wave_index = wave_index
+
+
 ## One wave zombie at a random perimeter point at least `min_distance` from the player
 ## (the farthest point if none is that far), with the wave multipliers (RF-71, RF-74).
-func spawn_wave_zombie(role: Zombie.Role, wave: WaveConfig, min_distance: float) -> Zombie:
+func spawn_wave_zombie(role: Zombie.Role, wave: WaveConfig, min_distance: float,
+		wave_index: int = -1) -> Zombie:
 	if _points.is_empty():
 		return null
 	var candidates: Array[Marker3D] = []
@@ -35,7 +43,7 @@ func spawn_wave_zombie(role: Zombie.Role, wave: WaveConfig, min_distance: float)
 		if distance > _distance_to_target(farthest.global_position):
 			farthest = point
 	var chosen: Marker3D = candidates.pick_random() if not candidates.is_empty() else farthest
-	return spawn_at(chosen.global_position, true, role, wave)
+	return spawn_at(chosen.global_position, true, role, wave, wave_index)
 
 
 ## RF-47: extra horde where an animal died, already hunting.
@@ -62,7 +70,7 @@ func spawn_random(count: int, role: Zombie.Role = Zombie.Role.HUNTER) -> Array[Z
 
 
 func spawn_at(position: Vector3, alerted: bool = true, role: Zombie.Role = Zombie.Role.HUNTER,
-		wave: WaveConfig = null) -> Zombie:
+		wave: WaveConfig = null, wave_index: int = -1) -> Zombie:
 	var zombie := zombie_scene.instantiate() as Zombie
 	zombie.setup(target, alerted)
 	zombie.set_ai(selector, role)
@@ -70,6 +78,13 @@ func spawn_at(position: Vector3, alerted: bool = true, role: Zombie.Role = Zombi
 		zombie.speed_multiplier = wave.speed_multiplier
 		zombie.health_multiplier = wave.health_multiplier
 		zombie.damage_multiplier = wave.damage_multiplier
+		zombie.target_player_only = wave.target_player_only
+		zombie.single_enclosure_siege = wave.single_enclosure_siege
+		zombie.wave_index = wave_index
+	elif active_wave_config != null:
+		zombie.target_player_only = active_wave_config.target_player_only
+		zombie.single_enclosure_siege = active_wave_config.single_enclosure_siege
+		zombie.wave_index = active_wave_index
 	var offset := Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)) * spawn_jitter
 	get_parent().add_child(zombie)
 	zombie.global_position = position + offset

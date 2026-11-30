@@ -130,7 +130,7 @@ func _fire_pellet() -> void:
 	if is_instance_valid(target):
 		var health := HealthComponent.find_for_hit(target, player)
 		if is_instance_valid(health):
-			health.take_damage(config.damage_per_pellet, player)
+			health.take_damage(config.damage_per_pellet * player.syringe_effects.weapon_damage_multiplier_for(health), player)
 			hit_confirmed.emit(target)
 			hit_body = true
 	# Red spark on bodies (zombies), orange on the world (RF-53).

@@ -8,6 +8,7 @@ extends Node
 signal player_died
 signal player_respawned
 signal player_carry_changed(is_carrying: bool)
+signal player_carry_count_changed(crate_count: int)
 signal food_crate_picked_up
 signal food_crate_dropped
 signal food_supply_depleted

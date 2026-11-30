@@ -69,6 +69,10 @@ func _setup_input() -> void:
 	_action("weapon_1", DEADZONE, [_key(KEY_1)])
 	_action("weapon_2", DEADZONE, [_key(KEY_2)])
 	_action("pause", DEADZONE, [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
+	_action("open_shop", DEADZONE, [_key(KEY_T)])
+	_action("inject_adrenaline", DEADZONE, [_key(KEY_3)])
+	_action("inject_health", DEADZONE, [_key(KEY_4)])
+	_action("inject_strength", DEADZONE, [_key(KEY_5)])
 	_action("ui_tab_prev", DEADZONE, [_key(KEY_Q), _button(JOY_BUTTON_LEFT_SHOULDER)])
 	_action("ui_tab_next", DEADZONE, [_key(KEY_E), _button(JOY_BUTTON_RIGHT_SHOULDER)])
 

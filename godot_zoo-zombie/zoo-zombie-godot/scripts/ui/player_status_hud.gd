@@ -8,6 +8,7 @@ extends Control
 @export var shotgun: Shotgun
 @export var score_manager: ScoreManager
 @export var config: PlayerStatusHudConfig
+@export var syringe_effects: PlayerSyringeEffects
 
 @onready var _health_label: Label = %HealthLabel
 @onready var _health_bar: ProgressBar = %HealthBar
@@ -16,13 +17,16 @@ extends Control
 @onready var _coins_label: Label = %CoinsLabel
 @onready var _time_label: Label = %TimeLabel
 @onready var _carry_label: Label = %CarryLabel
+@onready var _syringe_status: Label = %SyringeStatus
+@onready var _effect_overlay: SyringeEffectOverlay = $EffectOverlay
 
 var _weapon: StringName = WeaponManager.SHOTGUN
 var _shown_seconds := -1
-
-
+var _carry_count := 0
 func _ready() -> void:
 	assert(config != null, "PlayerStatusHud needs a PlayerStatusHudConfig")
+	assert(syringe_effects != null, "PlayerStatusHud needs PlayerSyringeEffects")
+	_effect_overlay.bind_effects(syringe_effects)
 	player.health.health_changed.connect(_on_health_changed)
 	EventBus.ammo_changed.connect(_on_ammo_changed)
 	EventBus.weapon_changed.connect(_on_weapon_changed)
@@ -33,6 +37,9 @@ func _ready() -> void:
 	_on_weapon_changed(_weapon)
 	_on_score_changed(score_manager.coins)
 	_on_carry_changed(false)
+	syringe_effects.effects_changed.connect(_refresh_syringe_status)
+	EventBus.player_carry_count_changed.connect(_on_carry_count_changed)
+	_refresh_syringe_status()
 
 
 func _process(_delta: float) -> void:
@@ -78,3 +85,24 @@ func _on_score_changed(coins: int) -> void:
 
 func _on_carry_changed(is_carrying: bool) -> void:
 	_carry_label.visible = is_carrying
+	if _carry_count <= 1:
+		_carry_label.text = tr("HUD_CARRYING_FOOD")
+
+
+func _on_carry_count_changed(count: int) -> void:
+	_carry_count = count
+	_carry_label.visible = count > 0
+	_carry_label.text = tr("HUD_CARRYING_FOOD") if count == 1 \
+		else tr("SHOP_CARRY_COUNT").format({"count": count})
+
+
+func _refresh_syringe_status() -> void:
+	var entries := PackedStringArray()
+	if syringe_effects.adrenaline_charges > 0:
+		entries.append(tr("SHOP_ADRENALINE_CHARGES").format({"count": syringe_effects.adrenaline_charges}))
+	if syringe_effects.is_adrenaline_active():
+		entries.append(tr("SHOP_EFFECT_ADRENALINE").format({"time": ceili(syringe_effects.adrenaline_time_left)}))
+	if syringe_effects.is_strength_active():
+		entries.append(tr("SHOP_EFFECT_STRENGTH").format({"time": ceili(syringe_effects.strength_time_left)}))
+	_syringe_status.text = "  ·  ".join(entries)
+	_syringe_status.visible = not entries.is_empty()

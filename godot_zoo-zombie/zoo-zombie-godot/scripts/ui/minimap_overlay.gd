@@ -5,18 +5,18 @@ extends Control
 var player: PlayerController
 var config: MinimapConfig
 var animals: Array[Animal] = []
-var warehouses: Array[Marker3D] = []
+var food_piles: Array[Marker3D] = []
 var enclosures: EnclosureRegistry
 
 
 func configure(
 	source_player: PlayerController,
 	minimap_config: MinimapConfig,
-	warehouse_markers: Array[Marker3D]
+	food_pile_markers: Array[Marker3D]
 ) -> void:
 	player = source_player
 	config = minimap_config
-	warehouses = warehouse_markers
+	food_piles = food_pile_markers
 	queue_redraw()
 
 
@@ -44,7 +44,7 @@ func _draw() -> void:
 	_draw_player(center, heading)
 	_draw_enclosures(center, radius)
 	_draw_animals(center, radius)
-	_draw_warehouses(center, radius)
+	_draw_food_piles(center, radius)
 	_draw_north(center, radius, -yaw if config.rotate_map_with_player else 0.0)
 
 
@@ -110,12 +110,12 @@ func _draw_enclosures(center: Vector2, radius: float) -> void:
 			draw_rect(rect, _animal_color(occupant))
 
 
-func _draw_warehouses(center: Vector2, radius: float) -> void:
+func _draw_food_piles(center: Vector2, radius: float) -> void:
 	var visible_radius := _visible_radius()
-	for warehouse in warehouses:
-		if not is_instance_valid(warehouse):
+	for pile in food_piles:
+		if not is_instance_valid(pile):
 			continue
-		var point := _map_point(warehouse.global_position, center, radius, visible_radius)
+		var point := _map_point(pile.global_position, center, radius, visible_radius)
 		if point.distance_to(center) > radius - config.warehouse_marker_radius:
 			continue
 		draw_circle(point, config.warehouse_marker_radius, Color(0.04, 0.1, 0.04, 0.95))

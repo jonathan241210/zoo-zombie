@@ -37,6 +37,10 @@ var target_kind: ZombieTargetSelector.Kind = ZombieTargetSelector.Kind.PLAYER
 var alerted := false
 ## Chooses the target; null keeps the one given in setup() (tests).
 var selector: ZombieTargetSelector = null
+var player_syringe_effects: PlayerSyringeEffects
+var target_player_only := false
+var single_enclosure_siege := false
+var wave_index := -1
 
 var _attack_point := Vector3.ZERO
 
@@ -67,6 +71,9 @@ func _ready() -> void:
 	# Spread the "think" work of many zombies over different frames.
 	_think_timer = randf() * config.think_interval
 	add_to_group(&"zombies")
+	var player_node := get_tree().get_first_node_in_group(&"player") as PlayerController
+	if player_node != null:
+		player_syringe_effects = player_node.syringe_effects
 	_enter_state(State.IDLE)
 
 
@@ -143,7 +150,10 @@ func _process_chase(delta: float, think: bool) -> void:
 	if think:
 		nav_agent.target_position = goal
 		_has_line_of_sight = target_kind != ZombieTargetSelector.Kind.ENCLOSURE and _line_of_sight_to(target)
-	var speed := (config.run_speed if _has_line_of_sight else config.walk_speed) * speed_multiplier
+	var adrenaline_multiplier := player_syringe_effects.zombie_speed_multiplier() \
+		if player_syringe_effects != null else 1.0
+	var speed := (config.run_speed if _has_line_of_sight else config.walk_speed) \
+		* speed_multiplier * adrenaline_multiplier
 	var next := nav_agent.get_next_path_position()
 	var to_next := next - global_position
 	to_next.y = 0.0
@@ -197,6 +207,9 @@ func _process_attack(delta: float, think: bool) -> void:
 
 
 func _hit_target() -> void:
+	if target is PlayerController and player_syringe_effects != null \
+		and player_syringe_effects.is_invulnerable():
+		return
 	var target_health := target.get_node_or_null("HealthComponent") as HealthComponent
 	if target_health == null:
 		return

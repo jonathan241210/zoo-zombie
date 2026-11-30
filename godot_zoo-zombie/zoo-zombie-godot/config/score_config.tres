@@ -7,5 +7,5 @@ script = ExtResource("1_script")
 zombie_kill = 5
 recapture = 200
 ammo_pickup = 0
-player_death_penalty = 100
+player_death_penalty_ratio = 0.2
 animal_death_penalty = 300

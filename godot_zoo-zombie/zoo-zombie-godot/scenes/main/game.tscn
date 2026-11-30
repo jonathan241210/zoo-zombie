@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/levels/zoo_level.tscn" id="2_level"]
@@ -37,6 +37,8 @@
 [ext_resource type="Resource" path="res://config/game_audio_config.tres" id="35_game_audio_config"]
 [ext_resource type="Script" path="res://scripts/ui/control_hints.gd" id="36_control_hints"]
 [ext_resource type="Resource" path="res://config/control_hints_config.tres" id="37_control_hints_config"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menus/syringe_shop.tscn" id="38_syringe_shop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/syringe_inventory_hud.tscn" id="39_syringe_inventory"]
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -80,10 +82,11 @@ shotgun = NodePath("../Player/Shotgun")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="PlayerStatusHud" parent="HUD" node_paths=PackedStringArray("player", "shotgun", "score_manager") instance=ExtResource("13_status_hud")]
+[node name="PlayerStatusHud" parent="HUD" node_paths=PackedStringArray("player", "shotgun", "score_manager", "syringe_effects") instance=ExtResource("13_status_hud")]
 player = NodePath("../../Player")
 shotgun = NodePath("../../Player/Shotgun")
 score_manager = NodePath("../../ScoreManager")
+syringe_effects = NodePath("../../Player/SyringeEffects")
 
 [node name="AnimalHealthHud" parent="HUD" node_paths=PackedStringArray("player") instance=ExtResource("16_animal_health_hud")]
 player = NodePath("../../Player")
@@ -92,6 +95,10 @@ player = NodePath("../../Player")
 player = NodePath("../../Player")
 level = NodePath("../../ZooLevel")
 enclosures = NodePath("../../EnclosureRegistry")
+
+[node name="SyringeInventoryHud" parent="HUD" node_paths=PackedStringArray("effects", "minimap") instance=ExtResource("39_syringe_inventory")]
+effects = NodePath("../../Player/SyringeEffects")
+minimap = NodePath("../Minimap")
 
 [node name="WaveHud" parent="HUD" node_paths=PackedStringArray("waves") instance=ExtResource("25_wave_hud")]
 waves = NodePath("../../WaveManager")
@@ -140,6 +147,10 @@ player = NodePath("../../Player")
 player = NodePath("../../Player")
 
 [node name="TutorialPopup" parent="HUD" instance=ExtResource("28_tutorial")]
+
+[node name="SyringeShop" parent="HUD" node_paths=PackedStringArray("player", "score_manager") instance=ExtResource("38_syringe_shop")]
+player = NodePath("../../Player")
+score_manager = NodePath("../../ScoreManager")
 
 [node name="PerfProbe" type="Node" parent="." node_paths=PackedStringArray("level", "player", "zombies", "waves", "tutorial")]
 script = ExtResource("4_perf")

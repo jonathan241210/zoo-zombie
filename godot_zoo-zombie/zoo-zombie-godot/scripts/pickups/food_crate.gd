@@ -23,7 +23,7 @@ func set_dropped(dropped: bool) -> void:
 
 func _can_pick_up(interactor: Node) -> bool:
 	var carry := interactor.get_node_or_null("PlayerCarry") as PlayerCarry
-	return carry != null and not carry.is_carrying()
+	return carry != null and carry.can_pick_up()
 
 
 func _on_interacted(interactor: Node) -> void:

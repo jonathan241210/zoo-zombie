@@ -30,7 +30,7 @@ func _ready() -> void:
 	_map_camera.current = true
 	_map_camera.rotation.x = -PI * 0.5
 	_map_texture.texture = _map_viewport.get_texture()
-	_overlay.configure(player, config, level.get_food_warehouse_markers())
+	_overlay.configure(player, config, level.get_food_pile_markers())
 	_overlay.enclosures = enclosures
 	EventBus.animal_registered.connect(_overlay.register_animal)
 	InputGlyphs.device_changed.connect(_on_device_changed)
@@ -85,3 +85,7 @@ func _on_device_changed(_device: StringName) -> void:
 
 func is_far_zoom() -> bool:
 	return _zoom_far
+
+
+func map_screen_rect() -> Rect2:
+	return _map_texture.get_global_rect()

@@ -27,7 +27,8 @@ func _on_animal_recaptured(_animal_id: StringName, _enclosure: Node3D) -> void:
 
 
 func _on_player_died() -> void:
-	_change_coins(-config.player_death_penalty)
+	var penalty := floori(coins * config.player_death_penalty_ratio)
+	_change_coins(-penalty)
 
 
 func _on_animal_died(_animal_id: StringName, _position: Vector3) -> void:
@@ -36,6 +37,17 @@ func _on_animal_died(_animal_id: StringName, _position: Vector3) -> void:
 
 func _on_ammo_collected(_amount: int) -> void:
 	_change_coins(config.ammo_pickup)
+
+
+func can_afford(amount: int) -> bool:
+	return amount >= 0 and coins >= amount
+
+
+func spend_coins(amount: int) -> bool:
+	if amount <= 0 or not can_afford(amount):
+		return false
+	_change_coins(-amount)
+	return true
 
 
 func _change_coins(amount: int) -> void:

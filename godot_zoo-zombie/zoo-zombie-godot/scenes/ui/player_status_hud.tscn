@@ -1,9 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/player_status_hud.gd" id="1_hud"]
 [ext_resource type="Resource" path="res://config/player_status_hud_config.tres" id="2_config"]
+[ext_resource type="Script" path="res://scripts/ui/syringe_effect_overlay.gd" id="3_overlay"]
+[ext_resource type="Shader" path="res://shaders/syringe_vignette.gdshader" id="4_vignette"]
 
-[node name="PlayerStatusHud" type="Control" node_paths=PackedStringArray("player", "shotgun")]
+[sub_resource type="ShaderMaterial" id="vignette_material"]
+shader = ExtResource("4_vignette")
+
+[node name="PlayerStatusHud" type="Control" node_paths=PackedStringArray("player", "shotgun", "syringe_effects")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,6 +18,19 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
 config = ExtResource("2_config")
+
+[node name="EffectOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("vignette_material")
+visible = false
+script = ExtResource("3_overlay")
+
 
 [node name="HealthPanel" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -103,7 +121,7 @@ anchors_preset = 0
 offset_left = 28.0
 offset_top = 28.0
 offset_right = 300.0
-offset_bottom = 110.0
+offset_bottom = 140.0
 mouse_filter = 2
 theme_override_constants/separation = 2
 
@@ -124,3 +142,12 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "Tiempo  0:00"
+
+[node name="SyringeStatus" type="Label" parent="TopLeft"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.76, 0.34, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+visible = false

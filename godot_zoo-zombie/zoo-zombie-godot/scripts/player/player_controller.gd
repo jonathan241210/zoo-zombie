@@ -17,6 +17,7 @@ var _death_tween: Tween
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var health: HealthComponent = $HealthComponent
+@onready var syringe_effects: PlayerSyringeEffects = $SyringeEffects
 
 
 func _ready() -> void:
@@ -91,13 +92,14 @@ func can_jump() -> bool:
 ## Speed for the current state: carrying > sprinting > walking. Sprinting needs Shift held
 ## and forward input, unless backward sprint is allowed (RF-10, RF-12, RF-13).
 func get_target_speed(move_input: Vector2) -> float:
+	var effect_multiplier := syringe_effects.speed_multiplier()
 	if is_carrying:
-		return config.carry_speed
+		return config.carry_speed * effect_multiplier
 	var moving_forward := move_input.y < -0.1
 	var can_sprint := moving_forward or (config.allow_backward_sprint and move_input != Vector2.ZERO)
 	if Input.is_action_pressed(&"sprint") and can_sprint:
-		return config.sprint_speed
-	return config.walk_speed
+		return config.sprint_speed * effect_multiplier
+	return config.walk_speed * effect_multiplier
 
 
 ## Places the player at a spawn point with full health (used at start and on respawn).

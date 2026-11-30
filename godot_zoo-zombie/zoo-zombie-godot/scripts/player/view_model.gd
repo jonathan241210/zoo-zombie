@@ -38,6 +38,7 @@ var _swing_tween: Tween
 var _animation_player: AnimationPlayer
 var _shotgun_parts: Array[Node3D] = []
 var _axe: Node3D
+var _second_crate: Node3D
 
 @onready var _arms: Node3D = $Arms
 @onready var _crate: Node3D = $Crate
@@ -59,7 +60,9 @@ func _ready() -> void:
 	_setup_weapon_meshes()
 	show_weapon(weapon)
 	carry.state_changed.connect(_on_carry_state_changed)
+	carry.count_changed.connect(_on_carry_count_changed)
 	_on_carry_state_changed(carry.state)
+	_on_carry_count_changed(carry.crate_count)
 
 
 func _process(delta: float) -> void:
@@ -73,6 +76,8 @@ func _process(delta: float) -> void:
 	var swing := Transform3D(Basis.from_euler(_swing_rotation), Vector3.ZERO)
 	_arms.transform = swing * _arms_rest.translated(bob + Vector3.DOWN * _switch_offset)
 	_crate.transform = _crate_rest.translated(bob * 1.5)
+	if _second_crate != null:
+		_second_crate.transform = _crate_rest.translated(bob * 1.5 + Vector3(0.32, 0.14, -0.12))
 
 
 func _on_carry_state_changed(state: PlayerCarry.State) -> void:
@@ -85,6 +90,15 @@ func _on_carry_state_changed(state: PlayerCarry.State) -> void:
 	shown.transform = rest.translated(Vector3.DOWN * 0.25)
 	create_tween().tween_property(shown, "transform", rest, SWITCH_TIME) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _on_carry_count_changed(count: int) -> void:
+	if count >= 2 and _second_crate == null:
+		_second_crate = _crate.duplicate() as Node3D
+		_second_crate.name = "SecondCarriedCrate"
+		_crate.get_parent().add_child(_second_crate)
+	if _second_crate != null:
+		_second_crate.visible = count >= 2
 
 
 ## Shows the given weapon ("shotgun" or "axe") in its idle pose immediately.

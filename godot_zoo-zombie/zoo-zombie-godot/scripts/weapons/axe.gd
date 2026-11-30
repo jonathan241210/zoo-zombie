@@ -60,7 +60,7 @@ func strike() -> Array[HealthComponent]:
 	var hits := find_targets()
 	for hit: Dictionary in hits:
 		var health: HealthComponent = hit["health"]
-		health.take_damage(config.damage, player)
+		health.take_damage(config.damage * player.syringe_effects.weapon_damage_multiplier_for(health), player)
 		var body: Node = health.get_parent()
 		var push: Vector3 = hit["direction"] * config.knockback
 		if body != null and body.has_method(&"apply_knockback"):
